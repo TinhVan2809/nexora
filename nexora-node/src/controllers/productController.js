@@ -1,0 +1,88 @@
+import ProductModel from '../models/productModel.js';
+import ProductService from '../services/productService.js';
+import { successResponse } from '../utils/responseUtils.js';
+
+class ProductController {
+  // Lấy danh sách sản phẩm phân trang.
+  static async getProducts(req, res, next) {
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    const limit = req.query.limit === undefined ? 10 : Number(req.query.limit);
+
+    if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'page và limit phải là số nguyên dương'
+      });
+    }
+
+    try {
+      const products = await ProductModel.getProducts(page, limit);
+      return successResponse(res, 200, { products });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Lấy chi tiết một sản phẩm.
+  static async getProductById(req, res, next) {
+    try {
+      const product = await ProductService.getProductById(req.params.productId);
+      return successResponse(res, 200, 'Lấy chi tiết sản phẩm thành công', { product });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Thêm sản phẩm
+  static async addProduct(req, res, next) {
+    try {
+      const productId = await ProductService.addProduct(req.body, req.user);
+      return successResponse(res, 201, 'Thêm sản phẩm thành công', { productId });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Cập nhật sản phẩm
+  static async updateProduct(req, res, next) {
+    try {
+      const { productId, variantId } = req.params;
+      await ProductService.updateProduct(
+        Number(productId),
+        Number(variantId),
+        req.body,
+        req.user
+      );
+      return successResponse(res, 200, 'Cập nhật sản phẩm thành công', {
+        productId: Number(productId),
+        variantId: Number(variantId)
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Xóa sản phẩm
+  static async deleteProduct(req, res, next) {
+    try {
+      const productId = Number(req.params.productId);
+      await ProductService.deleteProduct(productId, req.user);
+      return successResponse(res, 200, 'Đã chuyển sản phẩm vào lưu trữ', { productId });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Lấy 4 sản phẩm mới nhất
+  static async getNewProducts(req, res, next) {
+    try{
+      await ProductService.getNewProducts();
+      return successResponse(res, 200)
+    } catch(error) {
+      return next(error);
+    }
+  }
+
+}
+
+export default ProductController;

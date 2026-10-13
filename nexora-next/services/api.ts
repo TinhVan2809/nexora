@@ -1,0 +1,60 @@
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+const URL_BASE = `${API_BASE_URL}/api`;
+let refreshPromise: Promise<Response> | undefined;
+
+function refreshSession() {
+    if (!refreshPromise) {
+        refreshPromise = fetch(`${API_BASE_URL}/api/auth/refresh`, {
+            method: "POST",
+            credentials: "include",
+        }).finally(() => {
+            refreshPromise = undefined;
+        });
+    }
+    return refreshPromise;
+}
+
+async function request(url: string, init: RequestInit = {}) {
+    const requestOptions: RequestInit = {
+        ...init,
+        credentials: "include",
+    };
+    let response = await fetch(url, requestOptions);
+
+    if (response.status === 401) {
+        const refreshResponse = await refreshSession();
+        if (!refreshResponse.ok) {
+            throw new Error("Your session has expired. Please log in again.");
+        }
+
+        response = await fetch(url, requestOptions);
+    }
+
+    if (!response.ok) {
+        throw new Error(`Request failed (HTTP ${response.status})`);
+    }
+
+    return response.json();
+}
+
+export const authService = {
+    login: async (formData: LoginInput) => {
+        return request(`${URL_BASE}`, {
+            method: "POST",
+            headers: {
+                "Content-type": "application/json"
+            },
+            body: JSON.stringify(formData),
+        })
+    },
+
+    logout: async () => {
+        return request(`${URL_BASE}`, {
+            method: "POST",
+            headers: {
+                "Content-type": "application/json",
+            },
+            credentials: "include",
+        })
+    }
+}
