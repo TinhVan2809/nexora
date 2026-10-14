@@ -37,9 +37,10 @@ async function request(url: string, init: RequestInit = {}) {
     return response.json();
 }
 
+// Auth api
 export const authService = {
-    login: async (formData: LoginInput) => {
-        return request(`${URL_BASE}`, {
+    login: async (formData: { email: string; password: string }) => {
+        return request(`${URL_BASE}/auth/login`, {
             method: "POST",
             headers: {
                 "Content-type": "application/json"
@@ -49,7 +50,7 @@ export const authService = {
     },
 
     logout: async () => {
-        return request(`${URL_BASE}`, {
+        return request(`${URL_BASE}/auth/logout`, {
             method: "POST",
             headers: {
                 "Content-type": "application/json",
