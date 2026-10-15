@@ -59,7 +59,7 @@ export default function Login() {
                 <header className="flex justify-between px-15">
                     <div className="flex items-center">
                         <div className="relative w-16 h-16">
-                            <Image src={"/logo.png"} fill alt="logo" />
+                            <Image src={"/logo.png"} fill sizes="64px" alt="logo" />
                         </div>
                         <div className="flex flex-col">
                             <span className="font-bold text-white">NEXORA</span>
@@ -80,7 +80,7 @@ export default function Login() {
                                 <span className="text-sm text-white/50">Expertly selected devices, honest guidance, and premium support—before and after you buy.</span>
                             </p>
                             <div className="relative w-100 h-100">
-                                <Image src={"/photo-1511140973288-19bf21d7e771.jpg"} fill alt="" />
+                                <Image src={"/photo-1511140973288-19bf21d7e771.jpg"} fill sizes="(min-width: 1280px) 400px, 100vw" alt="" />
                             </div>
                         </div>
                         <div className="flex justify-between mt-20 py-10 border border-t-yellow-300">
@@ -132,7 +132,7 @@ export default function Login() {
                             <span className="shrink-0 text-xs">OR SIGN IN WITH</span>
                             <hr className="flex-1 border-black/20" />
                         </div>
-                        <button className="border border-black/20 py-3 text-sm font-semibold rounded-md mt-3 flex items-center justify-center gap-1 cursor-pointer"><div className="relative w-5 h-5"><Image src={"/Google__G__logo.svg.webp"} fill alt="google logo"/></div> Đăng nhập với Google</button>
+                        <button className="border border-black/20 py-3 text-sm font-semibold rounded-md mt-3 flex items-center justify-center gap-1 cursor-pointer"><div className="relative w-5 h-5"><Image src={"/Google__G__logo.svg.webp"} fill sizes="20px" alt="google logo"/></div> Đăng nhập với Google</button>
                         <p className="flex justify-center text-xs gap-1">
                             Chưa có tài khoản? <Link href={"/auth/register"} className="font-semibold">Đăng ký</Link>
                         </p>

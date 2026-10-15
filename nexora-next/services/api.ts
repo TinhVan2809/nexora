@@ -57,5 +57,15 @@ export const authService = {
             },
             credentials: "include",
         })
+    },
+
+    register: async (formData: { full_name: string; email: string; phone: string; password: string; confirmPassword: string }) => {
+        return request(`${URL_BASE}/auth/register`, {
+            method: "POST",
+            headers: {
+                "Content-type": "application/json",
+            },
+            body: JSON.stringify(formData),
+        })
     }
 }

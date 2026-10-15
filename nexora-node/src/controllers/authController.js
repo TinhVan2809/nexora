@@ -20,11 +20,7 @@ class AuthController {
       // Set cookies với tokens
       AuthController.setAuthCookies(res, result.accessToken, result.refreshToken);
 
-      return successResponse(res, 201, 'Đăng ký thành công', {
-        user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken
-      });
+      return successResponse(res, 201, 'Đăng ký thành công');
     } catch (error) {
       next(error);
     }
@@ -45,11 +41,7 @@ class AuthController {
       // Set cookies với tokens
       AuthController.setAuthCookies(res, result.accessToken, result.refreshToken);
 
-      return successResponse(res, 200, 'Đăng nhập thành công', {
-        user: result.user,
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken
-      });
+      return successResponse(res, 200, 'Đăng nhập thành công');
     } catch (error) {
       next(error);
     }
@@ -92,10 +84,7 @@ class AuthController {
       // Set cookies với tokens mới
       AuthController.setAuthCookies(res, result.accessToken, result.refreshToken);
 
-      return successResponse(res, 200, 'Refresh token thành công', {
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken
-      });
+      return successResponse(res, 200, 'Refresh token thành công');
     } catch (error) {
       next(error);
     }
