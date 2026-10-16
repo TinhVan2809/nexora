@@ -12,6 +12,7 @@ import {
 const router = express.Router();
 
 router.get('/', ProductController.getProducts);
+router.get('/new', ProductController.getNewProducts);
 router.get(
   '/:productId',
   productIdValidation,

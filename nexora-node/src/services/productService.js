@@ -38,8 +38,8 @@ class ProductService {
     return ProductModel.deleteProduct(productId);
   }
 
-  static async getNewProduct() {
-    return ProductModel.getNewProduct();
+  static async getNewProducts() {
+    return ProductModel.getNewProducts();
   }
 }
 

@@ -75,10 +75,15 @@ class ProductController {
 
   // Lấy 4 sản phẩm mới nhất
   static async getNewProducts(req, res, next) {
-    try{
-      await ProductService.getNewProducts();
-      return successResponse(res, 200)
-    } catch(error) {
+    try {
+      const products = await ProductService.getNewProducts();
+      return successResponse(
+        res,
+        200,
+        'Lấy danh sách sản phẩm mới thành công',
+        { products }
+      );
+    } catch (error) {
       return next(error);
     }
   }

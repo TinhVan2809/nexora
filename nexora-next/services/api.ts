@@ -69,3 +69,22 @@ export const authService = {
         })
     }
 }
+
+// Product api
+export const productService = {
+    getListProduct: async () => {
+        "use cache"
+        return request(`${URL_BASE}/products`, {
+            method: "GET",
+            next: { revalidate: 60 }
+        } as RequestInit & { next?: { revalidate?: number } })
+    },
+
+    getNewProducts: async () => {
+        "use cache"
+        return request(`${URL_BASE}/products/new`, {
+            method: "GET",
+            next: { revalidate: 60 }
+        } as RequestInit & { next?: { revalidate?: number } })
+    }
+}

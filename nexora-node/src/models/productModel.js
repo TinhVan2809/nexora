@@ -10,25 +10,37 @@ const createProductSlug = (name) =>
     .replace(/^-|-$/g, "");
 
 const queryProductSelect = `
+    products.id,
     products.name,
-    product_variants.price,
-    product_variants.compare_at_price,
+    products.slug,
+    variant_stats.price,
+    variant_stats.compare_at_price,
     brands.name AS brand_name,
-        (
-            SELECT product_images.image_url
-            FROM product_images
-                WHERE product_images.product_id = products.id
-                    AND (
-                          product_images.variant_id = product_variants.id
-                          OR product_images.variant_id IS NULL
-                      )
-                    ORDER BY
-                        (product_images.variant_id = product_variants.id) DESC,
-                        product_images.is_primary DESC,
-                        product_images.sort_order ASC,
-                        product_images.id ASC
-                    LIMIT 1
-        ) AS image_url
+    (
+        SELECT product_images.image_url
+        FROM product_images
+        WHERE product_images.product_id = products.id
+        ORDER BY
+            product_images.is_primary DESC,
+            product_images.sort_order ASC,
+            product_images.id ASC
+        LIMIT 1
+    ) AS image_url
+`;
+
+const queryProductBaseFrom = `
+    FROM products
+    INNER JOIN brands ON brands.id = products.brand_id
+    INNER JOIN (
+        SELECT
+            product_id,
+            MIN(price) AS price,
+            MIN(compare_at_price) AS compare_at_price
+        FROM product_variants
+        WHERE is_active = 1
+        GROUP BY product_id
+    ) AS variant_stats ON variant_stats.product_id = products.id
+    WHERE products.status <> 'archived'
 `;
 
 class ProductModel {
@@ -40,15 +52,12 @@ class ProductModel {
   static async getProducts(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
     const query = `
-            SELECT
-                ${queryProductSelect}
-            FROM product_variants
-            INNER JOIN products ON products.id = product_variants.product_id
-            INNER JOIN brands ON brands.id = products.brand_id
-            WHERE product_variants.is_active = 1
-              AND products.status <> 'archived'
-            LIMIT ? OFFSET ?
-        `;
+        SELECT
+            ${queryProductSelect}
+        ${queryProductBaseFrom}
+        ORDER BY products.id ASC
+        LIMIT ? OFFSET ?
+    `;
     try {
       const [rows] = await pool.query(query, [limit, offset]);
       return rows;
@@ -156,14 +165,13 @@ class ProductModel {
         specifications: row.specifications,
         branch: row.branch,
         price: row.price === null ? null : Number(row.price),
-        compare_at_price: row.compare_at_price === null
-          ? null
-          : Number(row.compare_at_price),
+        compare_at_price:
+          row.compare_at_price === null ? null : Number(row.compare_at_price),
         stock_quantity: Number(row.stock_quantity),
         review_count: Number(row.review_count),
         average_rating: Number(Number(row.average_rating).toFixed(2)),
         image_url: row.image_url,
-        variants: variantRows.map(variant => ({
+        variants: variantRows.map((variant) => ({
           id: variant.id,
           sku: variant.sku,
           color: variant.color,
@@ -173,12 +181,13 @@ class ProductModel {
           cpu: variant.cpu,
           gpu: variant.gpu,
           price: Number(variant.price),
-          compare_at_price: variant.compare_at_price === null
-            ? null
-            : Number(variant.compare_at_price),
+          compare_at_price:
+            variant.compare_at_price === null
+              ? null
+              : Number(variant.compare_at_price),
           stock_quantity: Number(variant.stock_quantity),
-          image_url: variant.image_url
-        }))
+          image_url: variant.image_url,
+        })),
       };
 
       return product;
@@ -194,37 +203,50 @@ class ProductModel {
    */
   static async addProduct(productData) {
     const variant = productData.variant || productData;
+
+    const name = productData.name?.trim();
     const {
-      name,
       category_id,
       brand_id,
       description = null,
       image_url = null,
     } = productData;
+
     const {
-      sku,
       color = null,
       ram_gb = null,
       storage_gb = null,
       screen_size_in = null,
       cpu = null,
       gpu = null,
-      price,
       compare_at_price = null,
       stock_quantity = 0,
     } = variant;
+    const sku = variant.sku?.trim();
+    const price = Number(variant.price);
 
-    if (!name || !category_id || !brand_id || !sku || price === undefined) {
-      throw new Error(
-        "name, category_id, brand_id, variant.sku, and variant.price are required",
+    // --- Validate ---
+    if (!name || !category_id || !brand_id || !sku) {
+      throw new ValidationError(
+        "name, category_id, brand_id, variant.sku are required",
       );
     }
-
+    if (variant.price == null || !Number.isFinite(price) || price < 0) {
+      throw new ValidationError("variant.price must be a non-negative number");
+    }
+    if (compare_at_price !== null && Number(compare_at_price) < price) {
+      throw new ValidationError("compare_at_price must be >= price");
+    }
+    if (!Number.isInteger(stock_quantity) || stock_quantity < 0) {
+      throw new ValidationError(
+        "stock_quantity must be a non-negative integer",
+      );
+    }
     if (
       image_url !== null &&
       !/^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i.test(image_url)
     ) {
-      throw new Error(
+      throw new ValidationError(
         "image_url must point to a .webp file in uploads/products",
       );
     }
@@ -233,23 +255,23 @@ class ProductModel {
     const normalizedImageUrl = image_url
       ? `/${image_url.replace(/^\/+/, "")}`
       : null;
-    const connection = await pool.getConnection();
 
+    const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
 
-      const [productResult] = await connection.query(
+      const [productResult] = await connection.execute(
         `INSERT INTO products (category_id, brand_id, name, slug, description)
-                 VALUES (?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?)`,
         [category_id, brand_id, name, slug, description],
       );
       const productId = productResult.insertId;
 
-      const [variantResult] = await connection.query(
-        `INSERT INTO product_variants (
-                    product_id, sku, color, ram_gb, storage_gb, screen_size_in,
-                    cpu, gpu, price, compare_at_price, stock_quantity
-                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      const [variantResult] = await connection.execute(
+        `INSERT INTO product_variants
+         (product_id, sku, color, ram_gb, storage_gb, screen_size_in,
+          cpu, gpu, price, compare_at_price, stock_quantity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           productId,
           sku,
@@ -266,20 +288,28 @@ class ProductModel {
       );
 
       if (normalizedImageUrl) {
-        await connection.query(
+        await connection.execute(
           `INSERT INTO product_images (product_id, variant_id, image_url, is_primary)
-                     VALUES (?, NULL, ?, 1)`,
+         VALUES (?, NULL, ?, 1)`,
           [productId, normalizedImageUrl],
         );
       }
 
       await connection.commit();
-      return productId;
+      return { productId, variantId: variantResult.insertId };
     } catch (error) {
       try {
         await connection.rollback();
-      } catch (rollbackError) {
-        error.rollbackError = rollbackError;
+      } catch (e) {
+        error.rollbackError = e;
+      }
+
+      if (error.code === "ER_DUP_ENTRY") {
+        const field = /sku/i.test(error.sqlMessage) ? "SKU" : "slug";
+        throw new ConflictError(`${field} already exists`);
+      }
+      if (error.code === "ER_NO_REFERENCED_ROW_2") {
+        throw new ValidationError("category_id or brand_id does not exist");
       }
       throw error;
     } finally {
@@ -441,15 +471,12 @@ class ProductModel {
    */
   static async getNewProducts() {
     const query = `
-            SELECT
-                ${queryProductSelect}
-            FROM product_variants
-            INNER JOIN products ON products.id = product_variants.product_id
-            INNER JOIN brands ON brands.id = products.brand_id
-            WHERE product_variants.is_active = 1
-            AND products.status <> 'archived'
-            ORDER BY products.created_at DESC LIMIT 4
-        `;
+        SELECT
+            ${queryProductSelect}
+        ${queryProductBaseFrom}
+        ORDER BY products.created_at DESC
+        LIMIT 4
+    `;
     try {
       const [rows] = await pool.query(query);
       return rows;
