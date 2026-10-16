@@ -4,8 +4,9 @@ import { authenticate } from '../middlewares/authMiddleware.js';
 import {
   registerValidation,
   loginValidation,
-  handleValidationErrors
+  handleValidationErrors,
 } from '../middlewares/validationMiddleware.js';
+import { authLimiter } from '../middlewares/rateLimitMiddleware.js';
 
 const router = express.Router();
 
@@ -16,6 +17,7 @@ const router = express.Router();
  */
 router.post(
   '/register',
+  authLimiter,
   registerValidation,
   handleValidationErrors,
   AuthController.register
@@ -28,6 +30,7 @@ router.post(
  */
 router.post(
   '/login',
+  authLimiter,
   loginValidation,
   handleValidationErrors,
   AuthController.login
