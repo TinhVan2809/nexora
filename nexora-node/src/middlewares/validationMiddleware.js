@@ -1,5 +1,6 @@
 import { body, param, validationResult } from 'express-validator';
 import { errorResponse } from '../utils/responseUtils.js';
+import { cleanupProductImage } from './productImageMiddleware.js';
 
 /**
  * Validation rules cho đăng ký
@@ -167,5 +168,21 @@ export const handleValidationErrors = (req, res, next) => {
     return errorResponse(res, 400, 'Validation failed', formattedErrors);
   }
   
+  next();
+};
+
+export const handleProductValidationErrors = async (req, res, next) => {
+  const errors = validationResult(req);
+
+  if (!errors.isEmpty()) {
+    await cleanupProductImage(req);
+    const formattedErrors = errors.array().map(error => ({
+      field: error.path,
+      message: error.msg
+    }));
+
+    return errorResponse(res, 400, 'Validation failed', formattedErrors);
+  }
+
   next();
 };

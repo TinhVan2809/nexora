@@ -1,6 +1,14 @@
+import { randomBytes } from 'node:crypto';
 import UserModel from '../models/userModel.js';
 import { hashPassword, comparePassword } from '../utils/hashUtils.js';
-import { generateTokenPair } from '../utils/tokenUtils.js';
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  generateTokenPair,
+  hashRefreshToken
+} from '../utils/tokenUtils.js';
+
+const dummyPasswordHashPromise = hashPassword(randomBytes(32).toString('hex'));
 
 /**
  * Auth Service - Business logic cho authentication
@@ -44,7 +52,13 @@ class AuthService {
     const newUser = await UserModel.findById(userId);
 
     // Tạo tokens
-    const { accessToken, refreshToken } = generateTokenPair(newUser);
+    const tokens = generateTokenPair(newUser);
+    await UserModel.createRefreshToken(
+      newUser.id,
+      tokens.refreshTokenHash,
+      newUser.token_version,
+      tokens.refreshTokenExpiresAt
+    );
 
     return {
       user: {
@@ -55,8 +69,7 @@ class AuthService {
         role: newUser.role,
         created_at: newUser.created_at
       },
-      accessToken,
-      refreshToken
+      ...tokens
     };
   }
 
@@ -69,23 +82,21 @@ class AuthService {
   static async login(email, password) {
     // Tìm user theo email
     const user = await UserModel.findByEmail(email);
-    if (!user) {
-      throw { statusCode: 401, message: 'Email hoặc password không đúng' };
+    const passwordHash = user
+      ? user.password_hash
+      : await dummyPasswordHashPromise;
+    const isPasswordValid = await comparePassword(password, passwordHash);
+    if (!user || user.status !== 'active' || !isPasswordValid) {
+      throw { statusCode: 401, message: 'Email hoặc mật khẩu không đúng' };
     }
 
-    // Kiểm tra status của user
-    if (user.status === 'blocked') {
-      throw { statusCode: 403, message: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ admin.' };
-    }
-
-    // Kiểm tra password
-    const isPasswordValid = await comparePassword(password, user.password_hash);
-    if (!isPasswordValid) {
-      throw { statusCode: 401, message: 'Email hoặc password không đúng' };
-    }
-
-    // Tạo tokens
-    const { accessToken, refreshToken } = generateTokenPair(user);
+    const tokens = generateTokenPair(user);
+    await UserModel.createRefreshToken(
+      user.id,
+      tokens.refreshTokenHash,
+      user.token_version,
+      tokens.refreshTokenExpiresAt
+    );
 
     return {
       user: {
@@ -96,8 +107,7 @@ class AuthService {
         role: user.role,
         created_at: user.created_at
       },
-      accessToken,
-      refreshToken
+      ...tokens
     };
   }
 
@@ -105,10 +115,10 @@ class AuthService {
    * Đăng xuất (stateless - chỉ xóa cookie ở client)
    * @param {number} userId 
    */
-  static async logout(userId) {
-    // Với stateless JWT, việc logout chỉ cần xóa token ở client
-    // Có thể thêm blacklist token nếu cần trong tương lai
-    return true;
+  static async logout(userId, refreshToken) {
+    if (refreshToken) {
+      await UserModel.revokeRefreshTokens(userId, hashRefreshToken(refreshToken));
+    }
   }
 
   /**
@@ -121,30 +131,19 @@ class AuthService {
       throw { statusCode: 401, message: 'Refresh token không tồn tại' };
     }
 
-    // Verify refresh token
-    const { verifyToken } = await import('../utils/tokenUtils.js');
-    const { valid, decoded } = verifyToken(refreshToken);
-
-    if (!valid) {
-      throw { statusCode: 401, message: 'Refresh token không hợp lệ hoặc đã hết hạn' };
-    }
-
-    // Lấy thông tin user từ database
-    const user = await UserModel.findById(decoded.id);
+    const replacement = generateRefreshToken();
+    const user = await UserModel.rotateRefreshToken(
+      hashRefreshToken(refreshToken),
+      replacement.refreshTokenHash,
+      replacement.refreshTokenExpiresAt
+    );
     if (!user) {
-      throw { statusCode: 401, message: 'User không tồn tại' };
+      throw { statusCode: 401, message: 'Phiên không còn hiệu lực. Vui lòng đăng nhập lại.' };
     }
-
-    if (user.status === 'blocked') {
-      throw { statusCode: 403, message: 'Tài khoản của bạn đã bị khóa' };
-    }
-
-    // Tạo tokens mới
-    const { accessToken, refreshToken: newRefreshToken } = generateTokenPair(user);
 
     return {
-      accessToken,
-      refreshToken: newRefreshToken
+      accessToken: generateAccessToken(user),
+      refreshToken: replacement.refreshToken
     };
   }
 

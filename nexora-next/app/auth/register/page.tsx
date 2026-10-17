@@ -44,7 +44,7 @@ export default function Register() {
 
     return (
         <div className="flex w-full">
-            <aside className="max-w-107.5 bg-[#101820]">
+            <aside className="max-w-107.5 bg-[#101820] hidden lg:block">
                 <div className="p-15">
                     <span className="text-xs font-semibold color-primary-y ">NEXORA MEMBERSHIP</span>
                     <p className="text-4xl text-white">Better technology. <span className="color-primary-y">Closer to you.</span></p>
@@ -104,7 +104,7 @@ export default function Register() {
                         <p className="shrink-0 text-[8px] font-bold opacity-50">OR SIGN IN WITH</p>
                         <hr className="flex-1 border-black/20" />
                     </div>
-                    <button className="flex py-3 my-5 rounded-sm text-sm text-center w-full bg-white items-center justify-center gap-1"><div className="relative w-6 h-6"><Image src={"/Google__G__logo.svg.webp"} alt="google logo" fill sizes="24px" /></div> Sign up with google</button>
+                    <button className="flex py-3 my-5 rounded-sm text-sm text-center w-full bg-white items-center justify-center gap-1"><div className="relative w-6 h-6"><Image src={"/Google__G__logo.svg.webp"} alt="google logo" fill sizes="24px" loading="eager"/></div> Sign up with google</button>
                     <span className="flex justify-center text-sm opacity-50 gap-1">Đã có tài khoản <Link href={"/auth/login"} className="font-bold underline underline-offset-4">Đăng nhập</Link></span>
                 </form>
             </section>

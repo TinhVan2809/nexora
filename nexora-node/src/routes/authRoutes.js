@@ -54,6 +54,7 @@ router.post(
  */
 router.post(
   '/refresh',
+  authLimiter,
   AuthController.refreshToken
 );
 

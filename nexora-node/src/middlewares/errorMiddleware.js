@@ -15,7 +15,7 @@ export const errorHandler = (err, req, res, next) => {
 
   // Xử lý các loại lỗi cụ thể
   if (err.name === 'ValidationError') {
-    return errorResponse(res, 400, 'Validation Error', err.errors);
+    return errorResponse(res, 400, err.message || 'Validation Error', err.errors);
   }
 
   if (err.name === 'JsonWebTokenError') {

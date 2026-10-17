@@ -1,8 +1,18 @@
 import ProductModel from '../models/productModel.js';
 import ProductService from '../services/productService.js';
+import { cleanupProductImage } from '../middlewares/productImageMiddleware.js';
 import { successResponse } from '../utils/responseUtils.js';
 
 class ProductController {
+  static async getProductOptions(req, res, next) {
+    try {
+      const options = await ProductService.getProductOptions();
+      return successResponse(res, 200, 'Lấy danh mục và thương hiệu thành công', options);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   // Lấy danh sách sản phẩm phân trang.
   static async getProducts(req, res, next) {
     const page = req.query.page === undefined ? 1 : Number(req.query.page);
@@ -16,8 +26,8 @@ class ProductController {
     }
 
     try {
-      const products = await ProductModel.getProducts(page, limit);
-      return successResponse(res, 200, { products });
+      const result = await ProductModel.getProducts(page, limit);
+      return successResponse(res, 200, 'Lấy danh sách sản phẩm thành công', result);
     } catch (error) {
       return next(error);
     }
@@ -39,6 +49,11 @@ class ProductController {
       const productId = await ProductService.addProduct(req.body, req.user);
       return successResponse(res, 201, 'Thêm sản phẩm thành công', { productId });
     } catch (error) {
+      try {
+        await cleanupProductImage(req);
+      } catch (cleanupError) {
+        error.cleanupError = cleanupError;
+      }
       return next(error);
     }
   }

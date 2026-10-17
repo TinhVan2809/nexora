@@ -1,5 +1,21 @@
 import { pool } from "../config/database.js";
 
+class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ValidationError";
+    this.statusCode = 400;
+  }
+}
+
+class ConflictError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ConflictError";
+    this.statusCode = 409;
+  }
+}
+
 const createProductSlug = (name) =>
   name
     .normalize("NFD")
@@ -44,6 +60,18 @@ const queryProductBaseFrom = `
 `;
 
 class ProductModel {
+  static async getProductOptions() {
+    const [brandRows, categoryRows] = await Promise.all([
+      pool.query('SELECT id, name FROM brands WHERE is_active = 1 ORDER BY name'),
+      pool.query('SELECT id, name FROM categories WHERE is_active = 1 ORDER BY sort_order, name')
+    ]);
+
+    return {
+      brands: brandRows[0],
+      categories: categoryRows[0]
+    };
+  }
+
   /**
    * Lấy danh sách sản phẩm phân trang
    * @param {number} page - Trang hiện tại
@@ -51,16 +79,32 @@ class ProductModel {
    */
   static async getProducts(page = 1, limit = 10) {
     const offset = (page - 1) * limit;
-    const query = `
+    const productsQuery = `
         SELECT
             ${queryProductSelect}
         ${queryProductBaseFrom}
         ORDER BY products.id ASC
         LIMIT ? OFFSET ?
     `;
+    const countQuery = `
+        SELECT COUNT(*) AS total
+        ${queryProductBaseFrom}
+    `;
     try {
-      const [rows] = await pool.query(query, [limit, offset]);
-      return rows;
+      const [[rows], [countRows]] = await Promise.all([
+        pool.query(productsQuery, [limit, offset]),
+        pool.query(countQuery)
+      ]);
+      const total = Number(countRows[0]?.total ?? 0);
+      return {
+        products: rows,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit)
+        }
+      };
     } catch (error) {
       throw new Error("Error fetching products: " + error.message);
     }

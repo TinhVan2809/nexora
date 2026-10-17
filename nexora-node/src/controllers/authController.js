@@ -1,5 +1,6 @@
 import AuthService from '../services/authService.js';
-import { successResponse, errorResponse } from '../utils/responseUtils.js';
+import { successResponse } from '../utils/responseUtils.js';
+import { parseDurationMilliseconds } from '../utils/tokenUtils.js';
 
 /**
  * Auth Controller - Xử lý HTTP requests/responses
@@ -20,7 +21,9 @@ class AuthController {
       // Set cookies với tokens
       AuthController.setAuthCookies(res, result.accessToken, result.refreshToken);
 
-      return successResponse(res, 201, 'Đăng ký thành công');
+      return successResponse(res, 201, 'Đăng ký thành công', {
+        user: AuthController.publicUser(result.user)
+      });
     } catch (error) {
       next(error);
     }
@@ -41,7 +44,9 @@ class AuthController {
       // Set cookies với tokens
       AuthController.setAuthCookies(res, result.accessToken, result.refreshToken);
 
-      return successResponse(res, 200, 'Đăng nhập thành công');
+      return successResponse(res, 200, 'Đăng nhập thành công', {
+        user: AuthController.publicUser(result.user)
+      });
     } catch (error) {
       next(error);
     }
@@ -57,7 +62,7 @@ class AuthController {
       const userId = req.user.id;
 
       // Gọi service để xóa refresh token
-      await AuthService.logout(userId);
+      await AuthService.logout(userId, req.cookies?.refreshToken);
 
       // Xóa cookies
       AuthController.clearAuthCookies(res);
@@ -75,8 +80,8 @@ class AuthController {
    */
   static async refreshToken(req, res, next) {
     try {
-      // Lấy refresh token từ cookie hoặc body
-      const refreshToken = req.cookies?.refreshToken || req.body.refreshToken;
+      // Refresh tokens are only accepted from the HttpOnly cookie.
+      const refreshToken = req.cookies?.refreshToken;
 
       // Gọi service để tạo tokens mới
       const result = await AuthService.refreshAccessToken(refreshToken);
@@ -86,8 +91,19 @@ class AuthController {
 
       return successResponse(res, 200, 'Refresh token thành công');
     } catch (error) {
+      if (error.statusCode === 401) {
+        AuthController.clearAuthCookies(res);
+      }
       next(error);
     }
+  }
+
+  static publicUser(user) {
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    };
   }
 
   /**
@@ -113,23 +129,36 @@ class AuthController {
    */
   static setAuthCookies(res, accessToken, refreshToken) {
     const isProduction = process.env.NODE_ENV === 'production';
+    const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
+    const accessTokenMaxAge = parseDurationMilliseconds(
+      process.env.JWT_ACCESS_EXPIRY || '15m'
+    );
+    const refreshTokenMaxAge = parseDurationMilliseconds(
+      process.env.JWT_REFRESH_EXPIRY || '7d'
+    );
 
-    // Cookie options cho access token (15 phút)
     const accessTokenOptions = {
       httpOnly: true,
-      secure: isProduction, // Chỉ bật HTTPS khi production
+      secure: isProduction,
       sameSite: 'lax',
-      maxAge: 15 * 60 * 1000 // 15 phút
+      maxAge: accessTokenMaxAge,
+      path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {})
     };
 
-    // Cookie options cho refresh token (7 ngày)
     const refreshTokenOptions = {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 ngày
+      maxAge: refreshTokenMaxAge,
+      path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {})
     };
 
+    res.clearCookie('refreshToken', {
+      path: '/api/auth',
+      ...(cookieDomain ? { domain: cookieDomain } : {})
+    });
     res.cookie('accessToken', accessToken, accessTokenOptions);
     res.cookie('refreshToken', refreshToken, refreshTokenOptions);
   }
@@ -139,8 +168,19 @@ class AuthController {
    * @private
    */
   static clearAuthCookies(res) {
-    res.clearCookie('accessToken');
-    res.clearCookie('refreshToken');
+    const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
+    res.clearCookie('accessToken', {
+      path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {})
+    });
+    res.clearCookie('refreshToken', {
+      path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {})
+    });
+    res.clearCookie('refreshToken', {
+      path: '/api/auth',
+      ...(cookieDomain ? { domain: cookieDomain } : {})
+    });
   }
 }
 

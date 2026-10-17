@@ -344,7 +344,7 @@ CREATE TABLE `product_images` (
   KEY `idx_product_images_primary` (`product_id`,`is_primary`),
   CONSTRAINT `fk_product_images_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_product_images_variant` FOREIGN KEY (`variant_id`) REFERENCES `product_variants` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=30002;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=60002;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -353,7 +353,7 @@ CREATE TABLE `product_images` (
 
 LOCK TABLES `product_images` WRITE;
 /*!40000 ALTER TABLE `product_images` DISABLE KEYS */;
-INSERT INTO `product_images` VALUES (1,1,1,'/uploads/products/iphone-17-black.webp','iPhone 17 Black front view',1,1,'2026-10-12 12:58:04'),(2,1,2,'/uploads/products/iphone-17-white.webp','iPhone 17 White front view',2,0,'2026-10-12 12:58:04'),(3,2,4,'/uploads/products/ipad-air-11.webp','iPad Air product image',1,1,'2026-10-12 12:58:04'),(4,3,6,'/uploads/products/macbook-air-13.webp','MacBook Air product image',1,1,'2026-10-12 12:58:04'),(5,4,8,'/uploads/products/asus-tuf-gaming-a15.webp','ASUS TUF Gaming laptop product image',1,1,'2026-10-12 12:58:04'),(6,5,9,'/uploads/products/dell-inspiron-14.webp','Dell Inspiron laptop product image',1,1,'2026-10-12 12:58:04'),(7,6,10,'/uploads/products/samsung-galaxy-s-series.webp','Samsung Galaxy smartphone product image',1,1,'2026-10-12 12:58:04'),(8,7,11,'/uploads/products/xiaomi-redmi-note-series.webp','Xiaomi Redmi smartphone product image',1,1,'2026-10-12 12:58:04');
+INSERT INTO `product_images` VALUES (30002,30002,NULL,'/uploads/products/c16d3382-cbae-43e4-ac2b-c15161b16645.webp',NULL,0,1,'2026-10-17 07:39:33');
 /*!40000 ALTER TABLE `product_images` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -387,7 +387,7 @@ CREATE TABLE `product_variants` (
   KEY `idx_variants_price_active` (`is_active`,`price`),
   KEY `idx_variants_stock` (`stock_quantity`),
   CONSTRAINT `fk_variants_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=30002;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=60002;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -396,7 +396,7 @@ CREATE TABLE `product_variants` (
 
 LOCK TABLES `product_variants` WRITE;
 /*!40000 ALTER TABLE `product_variants` DISABLE KEYS */;
-INSERT INTO `product_variants` VALUES (1,1,'IPH17-BLK-256','Black',NULL,256,6.3,NULL,NULL,24990000.00,26990000.00,12,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(2,1,'IPH17-WHT-256','White',NULL,256,6.3,NULL,NULL,24990000.00,26990000.00,8,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(3,1,'IPH17-BLK-512','Black',NULL,512,6.3,NULL,NULL,29990000.00,31990000.00,5,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(4,2,'IPADAIR-SLV-128','Silver',8,128,11.0,NULL,NULL,15990000.00,16990000.00,10,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(5,2,'IPADAIR-BLU-256','Blue',8,256,11.0,NULL,NULL,18990000.00,19990000.00,6,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(6,3,'MBA13-SLV-16-512','Silver',16,512,13.6,'Apple Silicon','Integrated',29990000.00,31990000.00,5,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(7,3,'MBA13-MID-16-512','Midnight',16,512,13.6,'Apple Silicon','Integrated',29990000.00,31990000.00,4,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(8,4,'TUFA15-GRY-16-512','Gray',16,512,15.6,'AMD Ryzen','NVIDIA GeForce',26990000.00,28990000.00,7,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(9,5,'DELL14-SLV-16-512','Silver',16,512,14.0,'Intel Core','Integrated',18990000.00,19990000.00,9,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(10,6,'SGS-BLK-12-256','Black',12,256,6.7,NULL,NULL,21990000.00,23990000.00,11,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(11,7,'XRN-BLU-8-256','Blue',8,256,6.7,NULL,NULL,7990000.00,8990000.00,15,1,'2026-10-12 12:58:04','2026-10-12 12:58:04');
+INSERT INTO `product_variants` VALUES (1,1,'IPH17-BLK-256','Black',NULL,256,6.3,NULL,NULL,24990000.00,26990000.00,12,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(2,1,'IPH17-WHT-256','White',NULL,256,6.3,NULL,NULL,24990000.00,26990000.00,8,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(3,1,'IPH17-BLK-512','Black',NULL,512,6.3,NULL,NULL,29990000.00,31990000.00,5,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(4,2,'IPADAIR-SLV-128','Silver',8,128,11.0,NULL,NULL,15990000.00,16990000.00,10,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(5,2,'IPADAIR-BLU-256','Blue',8,256,11.0,NULL,NULL,18990000.00,19990000.00,6,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(6,3,'MBA13-SLV-16-512','Silver',16,512,13.6,'Apple Silicon','Integrated',29990000.00,31990000.00,5,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(7,3,'MBA13-MID-16-512','Midnight',16,512,13.6,'Apple Silicon','Integrated',29990000.00,31990000.00,4,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(8,4,'TUFA15-GRY-16-512','Gray',16,512,15.6,'AMD Ryzen','NVIDIA GeForce',26990000.00,28990000.00,7,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(9,5,'DELL14-SLV-16-512','Silver',16,512,14.0,'Intel Core','Integrated',18990000.00,19990000.00,9,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(10,6,'SGS-BLK-12-256','Black',12,256,6.7,NULL,NULL,21990000.00,23990000.00,11,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(11,7,'XRN-BLU-8-256','Blue',8,256,6.7,NULL,NULL,7990000.00,8990000.00,15,1,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(30002,30002,'IP-15P-512-BLK','Đen',8,512,16.0,'Apple A15','Apple',150000000.00,155000000.00,10,1,'2026-10-17 07:39:33','2026-10-17 07:39:33');
 /*!40000 ALTER TABLE `product_variants` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -426,7 +426,7 @@ CREATE TABLE `products` (
   KEY `idx_products_name` (`name`),
   CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_products_brand` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=30002;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=60002;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -435,8 +435,40 @@ CREATE TABLE `products` (
 
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
-INSERT INTO `products` VALUES (1,1,1,'iPhone 17','iphone-17','A premium smartphone with a high-quality display and advanced camera system.','{\"connectivity\": [\"5G\", \"Wi-Fi\"], \"display\": \"6.3 inch\", \"operating_system\": \"iOS\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(2,2,1,'iPad Air 11-inch','ipad-air-11','A lightweight tablet for productivity, creativity, and entertainment.','{\"connectivity\": [\"Wi-Fi\"], \"display\": \"11 inch\", \"operating_system\": \"iPadOS\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(3,3,1,'MacBook Air 13-inch','macbook-air-13','A thin and lightweight laptop for everyday productivity.','{\"display\": \"13.6 inch\", \"operating_system\": \"macOS\", \"processor_family\": \"Apple Silicon\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(4,5,3,'ASUS TUF Gaming A15','asus-tuf-gaming-a15','A gaming laptop designed for demanding workloads and gaming.','{\"display\": \"15.6 inch\", \"operating_system\": \"Windows 11\", \"processor_family\": \"AMD Ryzen\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(5,3,4,'Dell Inspiron 14','dell-inspiron-14','A versatile laptop for office work and study.','{\"display\": \"14 inch\", \"operating_system\": \"Windows 11\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(6,1,2,'Samsung Galaxy S Series','samsung-galaxy-s-series','A flagship Android smartphone family.','{\"connectivity\": [\"5G\", \"Wi-Fi\"], \"operating_system\": \"Android\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(7,1,6,'Xiaomi Redmi Note Series','xiaomi-redmi-note-series','A smartphone family focused on everyday value.','{\"connectivity\": [\"5G\", \"Wi-Fi\"], \"operating_system\": \"Android\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04');
+INSERT INTO `products` VALUES (1,1,1,'iPhone 17','iphone-17','A premium smartphone with a high-quality display and advanced camera system.','{\"connectivity\": [\"5G\", \"Wi-Fi\"], \"display\": \"6.3 inch\", \"operating_system\": \"iOS\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(2,2,1,'iPad Air 11-inch','ipad-air-11','A lightweight tablet for productivity, creativity, and entertainment.','{\"connectivity\": [\"Wi-Fi\"], \"display\": \"11 inch\", \"operating_system\": \"iPadOS\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(3,3,1,'MacBook Air 13-inch','macbook-air-13','A thin and lightweight laptop for everyday productivity.','{\"display\": \"13.6 inch\", \"operating_system\": \"macOS\", \"processor_family\": \"Apple Silicon\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(4,5,3,'ASUS TUF Gaming A15','asus-tuf-gaming-a15','A gaming laptop designed for demanding workloads and gaming.','{\"display\": \"15.6 inch\", \"operating_system\": \"Windows 11\", \"processor_family\": \"AMD Ryzen\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(5,3,4,'Dell Inspiron 14','dell-inspiron-14','A versatile laptop for office work and study.','{\"display\": \"14 inch\", \"operating_system\": \"Windows 11\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(6,1,2,'Samsung Galaxy S Series','samsung-galaxy-s-series','A flagship Android smartphone family.','{\"connectivity\": [\"5G\", \"Wi-Fi\"], \"operating_system\": \"Android\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(7,1,6,'Xiaomi Redmi Note Series','xiaomi-redmi-note-series','A smartphone family focused on everyday value.','{\"connectivity\": [\"5G\", \"Wi-Fi\"], \"operating_system\": \"Android\"}','active','2026-10-12 12:58:04','2026-10-12 12:58:04'),(30002,1,1,'Iphone 15 Pro Max','iphone-15-pro-max','',NULL,'draft','2026-10-17 07:39:33','2026-10-17 07:39:33');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `refresh_tokens`
+--
+
+DROP TABLE IF EXISTS `refresh_tokens`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `refresh_tokens` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `token_version` int unsigned NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,
+  UNIQUE KEY `uq_refresh_tokens_hash` (`token_hash`),
+  KEY `idx_refresh_tokens_expiry` (`expires_at`),
+  KEY `idx_refresh_tokens_user_expiry` (`user_id`,`expires_at`),
+  CONSTRAINT `fk_refresh_tokens_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=104216;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `refresh_tokens`
+--
+
+LOCK TABLES `refresh_tokens` WRITE;
+/*!40000 ALTER TABLE `refresh_tokens` DISABLE KEYS */;
+INSERT INTO `refresh_tokens` VALUES (1,30002,'5c31a26e89df0d8e0d258e71842a0daef2071863b351d07b6e2ca4c3d8eb3197',0,'2026-10-24 05:56:55','2026-10-17 05:56:58'),(2,2060002,'916dafc451279faf617e930cae8395b887f05f6bebd78c2c5034b164915e0305',0,'2026-10-24 05:59:10','2026-10-17 05:59:12'),(3,2060002,'076bbe6344991473268a2476982c43a6d23d755ea52c63a3a8a9c5abcd8fec0b',0,'2026-10-24 05:59:28','2026-10-17 05:59:30'),(4,2060002,'ed9367cd01a462c7137116b9bdfe32ad7429de8429231f1f118df098c5901c9e',0,'2026-10-24 06:00:39','2026-10-17 06:00:42'),(5,2060002,'abdfeaeb150a2cb92a080cbf386c22d30a51d1f5fd467e38690edeedd4593a84',0,'2026-10-24 06:07:27','2026-10-17 06:07:29'),(6,30002,'52d9fbcc93420fe5259648d783964a3b3d463b5afb5ea107d497be29674480f9',0,'2026-10-24 06:11:02','2026-10-17 06:11:05'),(7,2060002,'19cb77b5972a3037ebcf302791e3e98c02803a853533eb330134e3769b6e3fc1',0,'2026-10-24 06:13:43','2026-10-17 06:13:46'),(8,2060002,'36df1dc1d76affbf3cfa1ca1b04a13ad0a528307a20906e13738b3e814c99422',0,'2026-10-24 06:29:15','2026-10-17 06:29:17'),(30001,2060002,'afaa38ca98016a6abd24788b5b530b51af144d8ba2348a01afcf47d46f6c18c5',0,'2026-10-24 06:47:42','2026-10-17 06:47:45'),(60001,2060002,'5c660a4ed7c4b5e514a59aa0d548b72300e7df5a14d8cb2a53506e8b6e0bd76a',0,'2026-10-24 06:54:14','2026-10-17 06:54:17'),(60003,2060002,'cca8bc52fae2345e314c450a3cf4fa976fcae2a8267df901e8ffcc732bebff21',0,'2026-10-24 07:09:53','2026-10-17 07:09:55'),(60005,2060002,'133e1803af278b44514ef9a7e7ab16b5ae6687dffebfd72b5139adfc45a2b78b',0,'2026-10-24 07:10:11','2026-10-17 07:10:14'),(60007,2060002,'36301fdfb719984162f97c61adc5b9c93813dfe48af83eeef26a387cdef523d1',0,'2026-10-24 07:10:39','2026-10-17 07:10:42'),(60009,2060002,'ba0dca0cb24d5307e886e3009982f7c5a3088d065477bda8d89071adf94537e2',0,'2026-10-24 07:11:58','2026-10-17 07:12:01'),(60011,2060002,'25b8b0f96e093fedb2da6ce5c75079b1f5ad64c8930d997e99ac21205b56e8a6',0,'2026-10-24 07:31:03','2026-10-17 07:31:06'),(60012,2060002,'52ac69e1f3d23cbbe2442422b5271de73b2479b2ac0f8b06887af42dd7ff19d1',0,'2026-10-24 07:48:07','2026-10-17 07:48:09');
+/*!40000 ALTER TABLE `refresh_tokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -531,11 +563,12 @@ CREATE TABLE `users` (
   `email_verified_at` datetime DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `token_version` int unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,
   UNIQUE KEY `uq_users_email` (`email`),
   UNIQUE KEY `uq_users_phone` (`phone`),
   KEY `idx_users_role_status` (`role`,`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=30002;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci AUTO_INCREMENT=2090002;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -544,7 +577,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Store Admin','admin@example.com','REPLACE_WITH_REAL_ARGON2ID_OR_BCRYPT_HASH','0900000001','admin','active',NULL,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(2,'Nguyen Minh Anh','minhanh@example.com','REPLACE_WITH_REAL_ARGON2ID_OR_BCRYPT_HASH','0900000002','customer','active',NULL,'2026-10-12 12:58:04','2026-10-12 12:58:04'),(3,'Tran Quoc Bao','quocbao@example.com','REPLACE_WITH_REAL_ARGON2ID_OR_BCRYPT_HASH','0900000003','customer','active',NULL,'2026-10-12 12:58:04','2026-10-12 12:58:04');
+INSERT INTO `users` VALUES (1,'Store Admin','admin@example.com','REPLACE_WITH_REAL_ARGON2ID_OR_BCRYPT_HASH','0900000001','admin','active',NULL,'2026-10-12 12:58:04','2026-10-12 12:58:04',0),(2,'Nguyen Minh Anh','minhanh@example.com','REPLACE_WITH_REAL_ARGON2ID_OR_BCRYPT_HASH','0900000002','customer','active',NULL,'2026-10-12 12:58:04','2026-10-12 12:58:04',0),(3,'Tran Quoc Bao','quocbao@example.com','REPLACE_WITH_REAL_ARGON2ID_OR_BCRYPT_HASH','0900000003','customer','active',NULL,'2026-10-12 12:58:04','2026-10-12 12:58:04',0),(30002,'Lữ Văn Tính','tinhnexora@gmail.com','$2b$10$lnWK2tCPxPM5kW2JtQVdaeSY9gwwljNdg2rZHwtGCzuAnXg5NJ58a','0818177533','customer','active',NULL,'2026-10-15 08:43:09','2026-10-15 08:43:09',0),(2030002,'Tính Văn','tinhlu703@gmail.com','$2b$10$fnJyqCGFjwvS4ryBIc36G.zFqJQ2SaeEhtkkgDF1YkLwY9rYmlci.','0813502953','customer','active',NULL,'2026-10-15 08:54:34','2026-10-15 08:54:34',0),(2060002,'Tính Văn','admin@gmail.com','$2b$10$/7geE5V6qjqTluw/IufMJ.gRb7tENfs2eYMEZ8IedqrhzhDoJQIFy','0818177511','admin','active',NULL,'2026-10-17 05:59:12','2026-10-17 06:00:11',0);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -585,4 +618,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-12 20:13:38
+-- Dump completed on 2026-10-17 14:56:49

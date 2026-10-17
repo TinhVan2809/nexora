@@ -2,7 +2,7 @@ import { pool } from '../config/database.js';
 
 /**
  * User Model - Quản lý tất cả database operations liên quan đến users
- * Database schema: id, full_name, email, password_hash, phone, role, status, email_verified_at, created_at, updated_at
+ * Database schema: id, full_name, email, password_hash, phone, role, status, token_version, email_verified_at, created_at, updated_at
  */
 class UserModel {
   /**
@@ -41,13 +41,101 @@ class UserModel {
    * @returns {Promise<object|null>}
    */
   static async findById(id) {
-    const query = 'SELECT id, full_name, email, phone, role, status, email_verified_at, created_at, updated_at FROM users WHERE id = ?';
+    const query = 'SELECT id, full_name, email, phone, role, status, token_version, email_verified_at, created_at, updated_at FROM users WHERE id = ?';
     try {
       const [rows] = await pool.query(query, [id]);
       return rows.length > 0 ? rows[0] : null;
     } catch (error) {
       throw new Error('Error finding user by ID: ' + error.message);
     }
+  }
+
+  static async createRefreshToken(userId, tokenHash, tokenVersion, expiresAt) {
+    await pool.query('DELETE FROM refresh_tokens WHERE expires_at <= UTC_TIMESTAMP()');
+    await pool.query(
+      `INSERT INTO refresh_tokens (user_id, token_hash, token_version, expires_at)
+       VALUES (?, ?, ?, ?)`,
+      [userId, tokenHash, tokenVersion, toUtcSqlDatetime(expiresAt)]
+    );
+  }
+
+  static async rotateRefreshToken(oldTokenHash, newTokenHash, expiresAt) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+
+      const [tokenRows] = await connection.query(
+        `SELECT id, user_id
+         FROM refresh_tokens
+         WHERE token_hash = ?`,
+        [oldTokenHash]
+      );
+      if (tokenRows.length === 0) {
+        await connection.commit();
+        return null;
+      }
+
+      const token = tokenRows[0];
+      const [userRows] = await connection.query(
+        `SELECT id, full_name, email, phone, role, status, token_version, created_at
+         FROM users
+         WHERE id = ?
+         FOR UPDATE`,
+        [token.user_id]
+      );
+      const [lockedTokenRows] = await connection.query(
+        `SELECT id, user_id, token_version, expires_at > UTC_TIMESTAMP() AS is_valid
+         FROM refresh_tokens
+         WHERE token_hash = ?
+         FOR UPDATE`,
+        [oldTokenHash]
+      );
+
+      if (lockedTokenRows.length === 0) {
+        await connection.commit();
+        return null;
+      }
+
+      const lockedToken = lockedTokenRows[0];
+      const user = userRows[0];
+      const validSession =
+        Number(lockedToken.is_valid) === 1 &&
+        user &&
+        user.status === 'active' &&
+        Number(lockedToken.token_version) === Number(user.token_version);
+
+      await connection.query('DELETE FROM refresh_tokens WHERE id = ?', [lockedToken.id]);
+
+      if (!validSession) {
+        await connection.commit();
+        return null;
+      }
+
+      await connection.query(
+        `INSERT INTO refresh_tokens (user_id, token_hash, token_version, expires_at)
+         VALUES (?, ?, ?, ?)`,
+        [user.id, newTokenHash, user.token_version, toUtcSqlDatetime(expiresAt)]
+      );
+
+      await connection.commit();
+      return user;
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  static async revokeRefreshTokens(userId, tokenHash) {
+    await pool.query(
+      'DELETE FROM refresh_tokens WHERE user_id = ? AND token_hash = ?',
+      [userId, tokenHash]
+    );
   }
 
   /**
@@ -102,13 +190,73 @@ class UserModel {
    * @param {string} status - 'active' hoặc 'blocked'
    */
   static async updateStatus(userId, status) {
-    const query = 'UPDATE users SET status = ? WHERE id = ?';
+    const connection = await pool.getConnection();
     try {
-      await pool.query(query, [status, userId]);
+      await connection.beginTransaction();
+      await connection.query(
+        'UPDATE users SET status = ?, token_version = token_version + 1 WHERE id = ?',
+        [status, userId]
+      );
+      await connection.query('DELETE FROM refresh_tokens WHERE user_id = ?', [userId]);
+      await connection.commit();
     } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
       throw new Error('Error updating user status: ' + error.message);
+    } finally {
+      connection.release();
+    }
+  }
+
+  static async updateRole(userId, role) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.query(
+        'UPDATE users SET role = ?, token_version = token_version + 1 WHERE id = ?',
+        [role, userId]
+      );
+      await connection.query('DELETE FROM refresh_tokens WHERE user_id = ?', [userId]);
+      await connection.commit();
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+      throw new Error('Error updating user role: ' + error.message);
+    } finally {
+      connection.release();
+    }
+  }
+
+  static async updatePasswordHash(userId, passwordHash) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      await connection.query(
+        'UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?',
+        [passwordHash, userId]
+      );
+      await connection.query('DELETE FROM refresh_tokens WHERE user_id = ?', [userId]);
+      await connection.commit();
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+      throw new Error('Error updating user password: ' + error.message);
+    } finally {
+      connection.release();
     }
   }
 }
+
+const toUtcSqlDatetime = date =>
+  date.toISOString().slice(0, 19).replace('T', ' ');
 
 export default UserModel;

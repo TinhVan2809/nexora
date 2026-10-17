@@ -2,101 +2,109 @@ import { verifyToken } from '../utils/tokenUtils.js';
 import { errorResponse } from '../utils/responseUtils.js';
 import UserModel from '../models/userModel.js';
 
-/**
- * Middleware xác thực JWT token từ cookie hoặc header
- */
+const loadActiveSession = async decoded => {
+  if (
+    !decoded ||
+    typeof decoded !== 'object' ||
+    typeof decoded.sub !== 'string' ||
+    !Number.isInteger(decoded.tv) ||
+    !['customer', 'admin'].includes(decoded.role)
+  ) {
+    return null;
+  }
+
+  const user = await UserModel.findById(decoded.sub);
+  if (
+    !user ||
+    user.status !== 'active' ||
+    user.role !== decoded.role ||
+    Number(user.token_version) !== decoded.tv
+  ) {
+    return null;
+  }
+
+  return user;
+};
+
+const getAccessToken = req => {
+  const cookieToken = req.cookies?.accessToken;
+  if (cookieToken) {
+    return cookieToken;
+  }
+
+  const authorization = req.headers.authorization;
+  return authorization?.startsWith('Bearer ')
+    ? authorization.slice(7)
+    : null;
+};
+
 export const authenticate = async (req, res, next) => {
+  const token = getAccessToken(req);
+  if (!token) {
+    return errorResponse(res, 401, 'Vui lòng đăng nhập');
+  }
+
+  const verification = verifyToken(token);
+  if (!verification.valid) {
+    return errorResponse(res, 401, 'Phiên không còn hiệu lực. Vui lòng đăng nhập lại.');
+  }
+
   try {
-    // Lấy token từ cookie (ưu tiên) hoặc từ Authorization header
-    let token = req.cookies?.accessToken;
-    
-    if (!token) {
-      const authHeader = req.headers.authorization;
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        token = authHeader.substring(7);
-      }
-    }
-
-    if (!token) {
-      return errorResponse(res, 401, 'Access token không tồn tại. Vui lòng đăng nhập.');
-    }
-
-    // Verify token
-    const { valid, decoded, error } = verifyToken(token);
-
-    if (!valid) {
-      return errorResponse(res, 401, 'Token không hợp lệ hoặc đã hết hạn: ' + error);
-    }
-
-    // Kiểm tra user có tồn tại không
-    const user = await UserModel.findById(decoded.id);
+    const user = await loadActiveSession(verification.decoded);
     if (!user) {
-      return errorResponse(res, 401, 'User không tồn tại');
-    }
-    if (user.status === 'blocked') {
-      return errorResponse(res, 403, 'Tài khoản của bạn đã bị khóa');
+      return errorResponse(res, 401, 'Phiên không còn hiệu lực. Vui lòng đăng nhập lại.');
     }
 
-    // Gắn thông tin user vào request để sử dụng ở các middleware/controller tiếp theo
-    req.user = {
-      id: user.id,
-      email: user.email,
-      full_name: user.full_name,
-      role: user.role
-    };
-
-    next();
+    req.auth = verification.decoded;
+    req.user = user;
+    return next();
   } catch (error) {
-    console.error('Auth middleware error:', error);
-    return errorResponse(res, 500, 'Lỗi xác thực: ' + error.message);
+    return next(error);
   }
 };
 
-/**
- * Middleware chỉ cho phép user có quyền admin tiếp tục.
- */
-export const authorizeAdmin = (req, res, next) => {
-  if (req.user?.role !== 'admin') {
-    return errorResponse(res, 403, 'Bạn không có quyền thực hiện thao tác này');
+export const requireRole = (...roles) => async (req, res, next) => {
+  if (!req.auth?.sub) {
+    return errorResponse(res, 401, 'Vui lòng đăng nhập');
   }
 
-  next();
-};
-
-/**
- * Middleware kiểm tra optional authentication (không bắt buộc đăng nhập)
- * Nếu có token hợp lệ thì gắn user vào req, nếu không thì bỏ qua
- */
-export const optionalAuthenticate = async (req, res, next) => {
   try {
-    let token = req.cookies?.accessToken;
-    
-    if (!token) {
-      const authHeader = req.headers.authorization;
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        token = authHeader.substring(7);
-      }
+    const user = await loadActiveSession(req.auth);
+    if (!user) {
+      return errorResponse(res, 401, 'Phiên không còn hiệu lực. Vui lòng đăng nhập lại.');
+    }
+    if (!roles.includes(user.role)) {
+      return errorResponse(res, 403, 'Bạn không có quyền truy cập');
     }
 
-    if (token) {
-      const { valid, decoded } = verifyToken(token);
-      if (valid) {
-        const user = await UserModel.findById(decoded.id);
-        if (user && user.status !== 'blocked') {
-          req.user = {
-            id: user.id,
-            email: user.email,
-            full_name: user.full_name,
-            role: user.role
-          };
-        }
-      }
-    }
-
-    next();
+    req.user = user;
+    return next();
   } catch (error) {
-    // Không throw error, chỉ log và tiếp tục
-    console.error('Optional auth error:', error);
-    next();
+    return next(error);
+  }
+};
+
+export const authorizeAdmin = requireRole('admin');
+
+export const optionalAuthenticate = async (req, res, next) => {
+  const token = getAccessToken(req);
+  if (!token) {
+    return next();
+  }
+
+  const verification = verifyToken(token);
+  if (!verification.valid) {
+    return next();
+  }
+
+  try {
+    const user = await loadActiveSession(verification.decoded);
+    if (user) {
+      req.auth = verification.decoded;
+      req.user = user;
+    }
+    return next();
+  } catch (error) {
+    return next(error);
   }
 };

@@ -13,6 +13,10 @@ class ProductService {
     return ProductModel.getProducts(page, limit);
   }
 
+  static async getProductOptions() {
+    return ProductModel.getProductOptions();
+  }
+
   static async getProductById(productId) {
     const product = await ProductModel.getProductById(productId);
     if (!product) {

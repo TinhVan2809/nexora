@@ -1,9 +1,14 @@
 
-export default function AdminLayout({ children }: LayoutProps<"/">) {  
+import { requireUserRole } from "@/lib/requireUserRole";
+import AdminDashboardShell from "@/components/admin/AdminDashboardShell";
+import type { ReactNode } from "react";
+
+export const instant = false;
+
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  await requireUserRole("admin");
+
   return (
-    <div
-    >
-      <div className="">{children}</div>
-    </div>
+    <AdminDashboardShell>{children}</AdminDashboardShell>
   );
 }
