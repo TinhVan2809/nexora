@@ -37,7 +37,9 @@ function getImageUrl(imageUrl: string) {
   return new URL(imageUrl, IMAGE_BASE_URL).toString();
 }
 
-function getStorageRamKey(option: Pick<ProductStorageRamOption, "storage_gb" | "ram_gb">) {
+function getStorageRamKey(
+  option: Pick<ProductStorageRamOption, "storage_gb" | "ram_gb">,
+) {
   return JSON.stringify([option.storage_gb, option.ram_gb]);
 }
 
@@ -76,7 +78,7 @@ function getColorSwatch(color: string | null) {
     red: "#dc2626",
     do: "#dc2626",
   };
-  return normalizedColor ? colors[normalizedColor] ?? "#94a3b8" : "#e2e8f0";
+  return normalizedColor ? (colors[normalizedColor] ?? "#94a3b8") : "#e2e8f0";
 }
 
 function chooseVariant(
@@ -91,7 +93,9 @@ function chooseVariant(
         getVariantStorageRamKey(variant) === configKey &&
         variant.stock_quantity > 0,
     ) ??
-    matchingColor.find((variant) => getVariantStorageRamKey(variant) === configKey) ??
+    matchingColor.find(
+      (variant) => getVariantStorageRamKey(variant) === configKey,
+    ) ??
     matchingColor.find((variant) => variant.stock_quantity > 0) ??
     matchingColor[0] ??
     null
@@ -103,7 +107,10 @@ function VariantDetails({ variant }: { variant: ProductVariant }) {
     variant.color && ["Color", variant.color],
     variant.ram_gb !== null && ["RAM", `${variant.ram_gb} GB`],
     variant.storage_gb !== null && ["Stogare", `${variant.storage_gb} GB`],
-    variant.screen_size_in !== null && ["Screen size", `${variant.screen_size_in} inch`],
+    variant.screen_size_in !== null && [
+      "Screen size",
+      `${variant.screen_size_in} inch`,
+    ],
     variant.cpu && ["CPU", variant.cpu],
     variant.gpu && ["GPU", variant.gpu],
   ].filter((item): item is [string, string] => Boolean(item));
@@ -118,13 +125,19 @@ function VariantDetails({ variant }: { variant: ProductVariant }) {
       ))}
       <div>
         <dt className="text-xs text-slate-500">SKU</dt>
-        <dd className="mt-0.5 text-sm font-medium text-slate-800">{variant.sku}</dd>
+        <dd className="mt-0.5 text-sm font-medium text-slate-800">
+          {variant.sku}
+        </dd>
       </div>
     </dl>
   );
 }
 
-export default function ProductPurchasePanel({ product }: { product: ProductDetail }) {
+export default function ProductPurchasePanel({
+  product,
+}: {
+  product: ProductDetail;
+}) {
   const initialVariant =
     product.variants.find((variant) => variant.stock_quantity > 0) ??
     product.variants[0] ??
@@ -226,33 +239,47 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
           </div>
 
           <div className="flex flex-col">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">
-              {product.branch}
-            </p>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            <div className="relative mb-7.5 flex h-9.5 items-center overflow-hidden bg-[#111]">
+              <div className="flex animate-marquee-fast whitespace-nowrap text-[9px] font-black uppercase tracking-[0.16em] text-white">
+                {/* Duplicate content để tạo vòng lặp liền mạch */}
+                <span className="inline-block">
+                  LIMITED-TIME OFFER&nbsp; ✦ &nbsp;FREE EXPRESS SHIPPING&nbsp; ✦
+                  &nbsp;EXCLUSIVE ONLINE DEALS&nbsp; ✦ &nbsp;
+                </span>
+                <span className="inline-block">
+                  LIMITED-TIME OFFER&nbsp; ✦ &nbsp;FREE EXPRESS SHIPPING&nbsp; ✦
+                  &nbsp;EXCLUSIVE ONLINE DEALS&nbsp; ✦ &nbsp;
+                </span>
+              </div>
+            </div>
+            <div className="flex justify-between">
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[#555555]">
+                NEXORA / {product.branch}
+              </p>
+              <p className="text-[#555] text-[10px] py-1 px-1.5 font-semibold border w-fit">
+                NEW RELEASE
+              </p>
+            </div>
+            <h1 className="mt-2 text-xl tracking-tight text-slate-900 sm:text-4xl flex flex-col">
               {product.name}
+              <span className="text-sm text-[#626262c9] mt-1">
+                Powerful performance. Precision engineering.
+              </span>
             </h1>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              {product.average_rating > 0 &&
+              {product.average_rating > 0 && (
                 <span className="font-semibold">
-
                   `★ ${product.average_rating.toFixed(1)}/5`
                 </span>
-              }
-              <span className="text-slate-500">
-                {product.review_count} đánh giá
+              )}
+              <span className="text-[#666]">
+                {product.review_count} reviews
               </span>
 
-              <span
-                className={
-                  product.stock_quantity > 0
-                    ? "font-medium text-emerald-700"
-                    : "font-medium text-rose-600"
-                }
-              >
+              <span className="font-medium text-[#666]">
                 {product.stock_quantity > 0
-                  ? `Kho ${product.stock_quantity}`
+                  ? `Inventory ${product.stock_quantity}`
                   : "Tạm hết hàng"}
               </span>
             </div>
@@ -260,7 +287,7 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
             <div className="mt-6 rounded-2xl">
               <div className="flex flex-wrap items-baseline gap-3">
                 {price !== null ? (
-                  <span className="text-xl font-bold text-slate-900">
+                  <span className="text-[31px] font-bold text-slate-900">
                     {formatPrice(price)}
                   </span>
                 ) : (
@@ -271,21 +298,29 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
                 {compareAtPrice !== null &&
                   price !== null &&
                   compareAtPrice > price && (
-                    <span className="text-sm text-slate-400 line-through">
+                    <span className="text-sm text-[#888] line-through">
                       {formatPrice(compareAtPrice)}
+                    </span>
+                  )}
+                {compareAtPrice !== null &&
+                  price !== null &&
+                  compareAtPrice > price && (
+                    <span className="text-[9px] py-1.25 px-1.75 font-bold bg-[#eee]">
+                      SAVE {formatPrice(compareAtPrice - price)}
                     </span>
                   )}
               </div>
               {selectedVariant && (
-                <p className="mt-2 text-sm text-slate-500">
-                  {selectedVariant.stock_quantity > 0
-                    ? `${selectedVariant.stock_quantity} products remaining`
-                    : "Phiên bản này hiện đã hết hàng"}
+                <p className="mt-2 text-xs text-[#666]">
+                  {selectedVariant.stock_quantity > 0 &&
+                    `${selectedVariant.stock_quantity} products remaining - From $99.92/month with 0% APR `}
+                  <span className="underline cursor-pointer">Learn more</span>
                 </p>
               )}
 
               {product.variant_options.colors.length > 0 && (
-                <fieldset className="mt-6 border-t border-slate-100">
+                <fieldset className="mt-6 border-t border-slate-100 pt-4">
+                  <span className="text-[#111111] text-xs font-semibold">Color</span>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {product.variant_options.colors.map((option) => {
                       const isSelected = selectedColor === option.color;
@@ -296,20 +331,21 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
                           disabled={!option.in_stock}
                           aria-pressed={isSelected}
                           onClick={() => selectColor(option)}
-                          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${isSelected
-                            ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
-                            : "border-slate-200 hover:border-slate-400"
-                            } disabled:cursor-not-allowed disabled:opacity-40`}
+                          className={`inline-flex items-center gap-2 rounded-full border p-1 text-sm transition ${
+                            isSelected
+                              ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
+                              : "border-slate-200 hover:border-slate-400"
+                          } disabled:cursor-not-allowed disabled:opacity-40`}
                         >
                           <span
                             aria-hidden="true"
-                            className="size-4 rounded-full border border-black/15"
+                            className="size-6 rounded-full border border-black/15"
                             style={{
                               backgroundColor: getColorSwatch(option.color),
                             }}
                           />
-                          {option.color || "Mặc định"}
                         </button>
+                        
                       );
                     })}
                   </div>
@@ -317,7 +353,8 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
               )}
 
               {product.variant_options.storage_ram.length > 0 && (
-                <fieldset className="mt-5 border-t border-slate-100">
+                <fieldset className="mt-7">
+                  <p className="text-[#111111] text-xs font-semibold">Stogare + Memory</p>
                   <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {product.variant_options.storage_ram.map((option) => {
                       const optionKey = getStorageRamKey(option);
@@ -336,21 +373,24 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
                           disabled={!option.in_stock}
                           aria-pressed={isSelected}
                           onClick={() => selectStorageRam(option)}
-                          className={`rounded-lg border px-3 py-2.5 transition ${isSelected
-                            ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
-                            : "border-slate-200 hover:border-slate-400"
-                            } disabled:cursor-not-allowed disabled:opacity-40 text-left`}
+                          className={` border px-3 py-2.5 transition font-semibold ${
+                            isSelected
+                              ? "bg-[#171717] text-white"
+                              : "border-slate-200 hover:border-slate-400"
+                          } disabled:cursor-not-allowed disabled:opacity-40 `}
                         >
-                          <div className="flex gap-1 items-center ">
-                            <span className="text-sm text-slate-800">
-                            {option.storage_gb !== null
-                              ? `${option.storage_gb} GB`
-                              : "Mặc định"}
-                          </span>
-                          <span>+</span>
-                          <span className="text-sm text-slate-800">
-                            {option.ram_gb !== null ? `${option.ram_gb} GB` : "—"}
-                          </span>
+                          <div className="flex gap-1 items-center justify-center">
+                            <span className="text-xs">
+                              {option.storage_gb !== null
+                                ? `${option.storage_gb} GB`
+                                : "Default"}
+                            </span>
+                            <span>+</span>
+                            <span className="text-xs">
+                              {option.ram_gb !== null
+                                ? `${option.ram_gb} GB`
+                                : "—"}
+                            </span>
                           </div>
                           {!matchesSelectedColor && option.in_stock && (
                             <span className="text-[11px] text-slate-400">
@@ -363,6 +403,10 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
                   </div>
                 </fieldset>
               )}
+
+              <div className="flex mt-6.25 mb-2.25">
+                <p className="text-[#5f5f5f] text-sm flex flex-col gap-3">{product.description} <span className="underline underline-offset-2 text-black text-xs font-bold cursor-pointer">View all description</span></p>
+              </div>
 
               <button
                 type="button"
@@ -410,22 +454,14 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
                   Giao hàng toàn quốc
                 </p>
                 <p className="flex items-center gap-2">
-                  <RiShieldCheckLine className="shrink-0 text-slate-800" size={19} />
+                  <RiShieldCheckLine
+                    className="shrink-0 text-slate-800"
+                    size={19}
+                  />
                   Bảo hành chính hãng
                 </p>
               </div>
             </div>
-
-            {product.description && (
-              <div className="mt-7">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Mô tả sản phẩm
-                </h2>
-                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
-                  {product.description}
-                </p>
-              </div>
-            )}
 
             {selectedVariant && <VariantDetails variant={selectedVariant} />}
           </div>

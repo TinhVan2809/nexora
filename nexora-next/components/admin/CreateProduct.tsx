@@ -266,7 +266,7 @@ export default function CreateProduct() {
                 value={form.color}
                 onChange={(event) => setField("color", event.target.value)}
                 className={inputClassName}
-                placeholder="Đen"
+                placeholder="Black"
               />
             </label>
             <label className="text-sm font-medium text-slate-700">

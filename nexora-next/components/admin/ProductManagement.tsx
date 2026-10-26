@@ -23,6 +23,7 @@ export default function ProductManagement() {
       </div>
 
       {isCreating && <CreateProduct />}
+      
       <ProductList />
     </div>
   );
