@@ -8,7 +8,10 @@ import {
   productIdValidation,
   productVariantIdValidation,
   updateProductValidation,
-  handleValidationErrors
+  handleValidationErrors,
+  addVariantValidation,
+  updateVariantValidation,
+  updateProductInfoValidation
 } from '../middlewares/validationMiddleware.js';
 
 const router = express.Router();
@@ -31,14 +34,34 @@ router.post(
   handleProductValidationErrors,
   ProductController.addProduct
 );
+router.post(
+  '/:productId/variants',
+  authenticate,
+  authorizeAdmin,
+  receiveProductImage,
+  productIdValidation,
+  addVariantValidation,
+  handleProductValidationErrors,
+  ProductController.addVariant
+);
+router.put(
+  '/:productId',
+  authenticate,
+  authorizeAdmin,
+  productIdValidation,
+  updateProductInfoValidation,
+  handleValidationErrors,
+  ProductController.updateProductInfo
+);
 router.put(
   '/:productId/variants/:variantId',
   authenticate,
   authorizeAdmin,
+  receiveProductImage,
   productVariantIdValidation,
-  updateProductValidation,
-  handleValidationErrors,
-  ProductController.updateProduct
+  updateVariantValidation,
+  handleProductValidationErrors,
+  ProductController.updateVariant
 );
 router.delete(
   '/:productId',
@@ -47,6 +70,14 @@ router.delete(
   productIdValidation,
   handleValidationErrors,
   ProductController.deleteProduct
+);
+router.delete(
+  '/:productId/variants/:variantId',
+  authenticate,
+  authorizeAdmin,
+  productVariantIdValidation,
+  handleValidationErrors,
+  ProductController.deleteVariant
 );
 
 export default router;

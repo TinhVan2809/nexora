@@ -7,6 +7,75 @@ export interface Product {
   brand_name: string;
 }
 
+export interface ProductVariant {
+  id: string | number;
+  sku: string;
+  color: string | null;
+  ram_gb: number | null;
+  storage_gb: number | null;
+  screen_size_in: number | null;
+  cpu: string | null;
+  gpu: string | null;
+  price: number;
+  compare_at_price: number | null;
+  stock_quantity: number;
+  image_url: string | null;
+}
+
+export interface ProductColorOption {
+  color: string | null;
+  image_url: string | null;
+  in_stock: boolean;
+}
+
+export interface ProductStorageRamOption {
+  storage_gb: number | null;
+  ram_gb: number | null;
+  in_stock: boolean;
+  starting_price: number;
+}
+
+export interface AddCartItemResponse {
+  success: boolean;
+  message: string;
+  data: {
+    item: {
+      cart_id: number | string;
+      cart_item_id: number | string;
+      variant_id: number | string;
+      quantity: number;
+    };
+  };
+}
+
+export interface ProductDetailResponse {
+  success: boolean;
+  message: string;
+  data: {
+    product: {
+      id: string | number;
+      name: string;
+      slug: string;
+      description: string | null;
+      specifications: Record<string, unknown> | null;
+      category_id: number;
+      brand_id: number;
+      branch: string;
+      price: number | null;
+      compare_at_price: number | null;
+      stock_quantity: number;
+      review_count: number;
+      average_rating: number;
+      image_url: string | null;
+      variants: ProductVariant[];
+      variant_options: {
+        colors: ProductColorOption[];
+        storage_ram: ProductStorageRamOption[];
+      };
+    };
+  };
+}
+
 export interface ProductListResponse {
   success: boolean;
   message: string;
@@ -41,6 +110,42 @@ export interface CreateProductInput {
   };
 }
 
+export interface CreateVariantInput {
+  sku: string;
+  price: number;
+  compare_at_price: number | null;
+  stock_quantity: number;
+  color: string | null;
+  ram_gb: number | null;
+  storage_gb: number | null;
+  screen_size_in: number | null;
+  cpu: string | null;
+  gpu: string | null;
+  image?: File | null;
+}
+
+export interface UpdateProductInfoInput {
+  name: string;
+  category_id: number;
+  brand_id: number;
+  description: string;
+  slug?: string;
+}
+
+export interface UpdateVariantInput {
+  sku: string;
+  price: number;
+  compare_at_price: number | null;
+  stock_quantity: number;
+  color: string | null;
+  ram_gb: number | null;
+  storage_gb: number | null;
+  screen_size_in: number | null;
+  cpu: string | null;
+  gpu: string | null;
+  image?: File | null;
+}
+
 export interface ProductOptionsResponse {
   success: boolean;
   message: string;
@@ -55,6 +160,16 @@ export interface CreateProductResponse {
   message: string;
   data: {
     productId: number;
+    variantId?: number;
+  };
+}
+
+export interface CreateVariantResponse {
+  success: boolean;
+  message: string;
+  data: {
+    productId: number;
+    variantId: number;
   };
 }
 

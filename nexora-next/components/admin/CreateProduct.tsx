@@ -236,7 +236,7 @@ export default function CreateProduct() {
               />
             </label>
             <label className="text-sm font-medium text-slate-700">
-              Giá so sánh (₫)
+              Giá củ (₫)
               <input
                 type="number"
                 min="0"

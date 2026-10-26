@@ -1,23 +1,13 @@
-import ProductCard from "@/components/ProductCard";
-import { productService } from "@/services/api";
-import type { Product } from "@/services/type";
+import Banner from "@/components/main/Banner";
+import FeaturedLogo from "@/components/main/FeaturedLogo";
+import NewArrivals from "@/components/main/NewArrivals";
 
-export default async function HomePage() {
-
-    let products: Product[] = [];
-
-    try {
-        const response = await productService.getNewProducts().catch(() => null);
-        products = response?.data?.products ?? [];
-    } catch (_err) {
-        console.error(_err);
-    }
-
-    return (
-        <div className="">
-            {products.map((p: Product) => (
-                <ProductCard key={p.id} product={p}/>
-            ))}
-        </div>
-    )
+export default function HomePage() {
+  return (
+    <>
+      <Banner />
+      <NewArrivals />
+      <FeaturedLogo />
+    </>
+  );
 }

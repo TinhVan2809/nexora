@@ -37,6 +37,26 @@ class ProductService {
     return ProductModel.updateProduct(productId, variantId, productData);
   }
 
+  static async updateProductInfo(productId, productData, user) {
+    ProductService.requireAdmin(user);
+    return ProductModel.updateProductInfo(productId, productData);
+  }
+
+  static async updateVariant(productId, variantId, variantData, user) {
+    ProductService.requireAdmin(user);
+    return ProductModel.updateVariant(productId, variantId, variantData);
+  }
+
+  static async addVariant(productId, variantData, user) {
+    ProductService.requireAdmin(user);
+    return ProductModel.addVariant(productId, variantData);
+  }
+
+  static async deleteVariant(productId, variantId, user) {
+    ProductService.requireAdmin(user);
+    return ProductModel.deleteVariant(productId, variantId);
+  }
+
   static async deleteProduct(productId, user) {
     ProductService.requireAdmin(user);
     return ProductModel.deleteProduct(productId);

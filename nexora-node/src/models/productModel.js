@@ -77,7 +77,7 @@ class ProductModel {
    * @param {number} page - Trang hiện tại
    * @param {number} limit - Số lượng sản phẩm trên mỗi trang
    */
-  static async getProducts(page = 1, limit = 10) {
+  static async getProducts(page = 1, limit = 12) {
     const offset = (page - 1) * limit;
     const productsQuery = `
         SELECT
@@ -122,6 +122,8 @@ class ProductModel {
         products.slug,
         products.description,
         products.specifications,
+        products.category_id,
+        products.brand_id,
         brands.name AS branch,
         COALESCE(variant_stats.price, 0) AS price,
         variant_stats.compare_at_price,
@@ -201,12 +203,86 @@ class ProductModel {
 
       const [variantRows] = await pool.query(variantsQuery, [productId]);
       const row = productRows[0];
+      const variants = variantRows.map((variant) => ({
+        id: variant.id,
+        sku: variant.sku,
+        color: variant.color,
+        ram_gb: variant.ram_gb === null ? null : Number(variant.ram_gb),
+        storage_gb:
+          variant.storage_gb === null ? null : Number(variant.storage_gb),
+        screen_size_in:
+          variant.screen_size_in === null
+            ? null
+            : Number(variant.screen_size_in),
+        cpu: variant.cpu,
+        gpu: variant.gpu,
+        price: Number(variant.price),
+        compare_at_price:
+          variant.compare_at_price === null
+            ? null
+            : Number(variant.compare_at_price),
+        stock_quantity: Number(variant.stock_quantity),
+        image_url: variant.image_url,
+      }));
+      const colors = [];
+      const seenColors = new Set();
+      for (const variant of variants) {
+        const colorKey = variant.color ?? "";
+        if (seenColors.has(colorKey)) {
+          continue;
+        }
+        seenColors.add(colorKey);
+        colors.push({
+          color: variant.color,
+          image_url: variant.image_url || row.image_url,
+          in_stock: variants.some(
+            (candidate) =>
+              (candidate.color ?? "") === colorKey &&
+              candidate.stock_quantity > 0,
+          ),
+        });
+      }
+
+      const storageRamOptions = [];
+      const seenStorageRam = new Set();
+      for (const variant of variants) {
+        const optionKey = `${variant.storage_gb ?? ""}:${variant.ram_gb ?? ""}`;
+        if (seenStorageRam.has(optionKey)) {
+          continue;
+        }
+        seenStorageRam.add(optionKey);
+        const matchingVariants = variants.filter(
+          (candidate) =>
+            candidate.storage_gb === variant.storage_gb &&
+            candidate.ram_gb === variant.ram_gb,
+        );
+        storageRamOptions.push({
+          storage_gb: variant.storage_gb,
+          ram_gb: variant.ram_gb,
+          in_stock: matchingVariants.some(
+            (candidate) => candidate.stock_quantity > 0,
+          ),
+          starting_price: Math.min(
+            ...matchingVariants.map((candidate) => candidate.price),
+          ),
+        });
+      }
+      storageRamOptions.sort(
+        (left, right) =>
+          (left.storage_gb ?? Number.MAX_SAFE_INTEGER) -
+            (right.storage_gb ?? Number.MAX_SAFE_INTEGER) ||
+          (left.ram_gb ?? Number.MAX_SAFE_INTEGER) -
+            (right.ram_gb ?? Number.MAX_SAFE_INTEGER),
+      );
+
       const product = {
         id: row.id,
         name: row.name,
         slug: row.slug,
         description: row.description,
         specifications: row.specifications,
+        category_id: row.category_id,
+        brand_id: row.brand_id,
         branch: row.branch,
         price: row.price === null ? null : Number(row.price),
         compare_at_price:
@@ -215,23 +291,11 @@ class ProductModel {
         review_count: Number(row.review_count),
         average_rating: Number(Number(row.average_rating).toFixed(2)),
         image_url: row.image_url,
-        variants: variantRows.map((variant) => ({
-          id: variant.id,
-          sku: variant.sku,
-          color: variant.color,
-          ram_gb: variant.ram_gb,
-          storage_gb: variant.storage_gb,
-          screen_size_in: variant.screen_size_in,
-          cpu: variant.cpu,
-          gpu: variant.gpu,
-          price: Number(variant.price),
-          compare_at_price:
-            variant.compare_at_price === null
-              ? null
-              : Number(variant.compare_at_price),
-          stock_quantity: Number(variant.stock_quantity),
-          image_url: variant.image_url,
-        })),
+        variants,
+        variant_options: {
+          colors,
+          storage_ram: storageRamOptions,
+        },
       };
 
       return product;
@@ -488,6 +552,389 @@ class ProductModel {
   }
 
   /**
+   * Thêm biến thể mới cho sản phẩm đã tồn tại
+   * @param {number} productId - ID của sản phẩm
+   * @param {object} variantData - Dữ liệu biến thể mới
+   * @returns {Promise<number>} ID của biến thể mới
+   */
+  static async addVariant(productId, variantData) {
+    const {
+      sku,
+      color = null,
+      ram_gb = null,
+      storage_gb = null,
+      screen_size_in = null,
+      cpu = null,
+      gpu = null,
+      price,
+      compare_at_price = null,
+      stock_quantity = 0,
+      image_url = null,
+    } = variantData;
+
+    // --- Validate ---
+    if (!sku || price == null) {
+      throw new ValidationError("sku and price are required");
+    }
+    const priceNum = Number(price);
+    if (!Number.isFinite(priceNum) || priceNum < 0) {
+      throw new ValidationError("price must be a non-negative number");
+    }
+    if (compare_at_price !== null && Number(compare_at_price) < priceNum) {
+      throw new ValidationError("compare_at_price must be >= price");
+    }
+    if (!Number.isInteger(stock_quantity) || stock_quantity < 0) {
+      throw new ValidationError(
+        "stock_quantity must be a non-negative integer",
+      );
+    }
+    if (
+      image_url !== null &&
+      image_url !== undefined &&
+      !/^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i.test(image_url)
+    ) {
+      throw new ValidationError(
+        "image_url must point to a .webp file in uploads/products",
+      );
+    }
+
+    const normalizedImageUrl =
+      image_url && image_url !== undefined
+        ? `/${image_url.replace(/^\/+/, "")}`
+        : null;
+
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+
+      // Kiểm tra xem sản phẩm có tồn tại không
+      const [productRows] = await connection.query(
+        "SELECT id FROM products WHERE id = ? AND status <> 'archived' FOR UPDATE",
+        [productId],
+      );
+      if (productRows.length === 0) {
+        const error = new Error("Không tìm thấy sản phẩm");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      // Thêm biến thể mới
+      const [variantResult] = await connection.execute(
+        `INSERT INTO product_variants
+         (product_id, sku, color, ram_gb, storage_gb, screen_size_in,
+          cpu, gpu, price, compare_at_price, stock_quantity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          productId,
+          sku.trim(),
+          color,
+          ram_gb,
+          storage_gb,
+          screen_size_in,
+          cpu,
+          gpu,
+          priceNum,
+          compare_at_price,
+          stock_quantity,
+        ],
+      );
+
+      const variantId = variantResult.insertId;
+
+      // Thêm hình ảnh nếu có
+      if (normalizedImageUrl) {
+        await connection.execute(
+          `INSERT INTO product_images (product_id, variant_id, image_url, is_primary)
+         VALUES (?, ?, ?, 0)`,
+          [productId, variantId, normalizedImageUrl],
+        );
+      }
+
+      await connection.commit();
+      return variantId;
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (e) {
+        error.rollbackError = e;
+      }
+
+      if (error.code === "ER_DUP_ENTRY") {
+        if (/sku/i.test(error.sqlMessage)) {
+          throw new ConflictError("SKU already exists");
+        }
+        if (/uq_product_variant_configuration/i.test(error.sqlMessage)) {
+          throw new ConflictError(
+            "Biến thể với cấu hình này đã tồn tại (color, RAM, storage)",
+          );
+        }
+        throw new ConflictError("Duplicate entry");
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
+   * Cập nhật chỉ thông tin chung của sản phẩm (không ảnh hưởng đến variants)
+   */
+  static async updateProductInfo(productId, productData) {
+    const {
+      name,
+      category_id,
+      brand_id,
+      description = null,
+      slug: requestedSlug,
+    } = productData;
+
+    if (!name || !category_id || !brand_id) {
+      throw new ValidationError("name, category_id, brand_id are required");
+    }
+
+    const slug = requestedSlug || createProductSlug(name);
+
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+
+      const [productRows] = await connection.query(
+        "SELECT id FROM products WHERE id = ? AND status <> 'archived' FOR UPDATE",
+        [productId],
+      );
+      if (productRows.length === 0) {
+        const error = new Error("Không tìm thấy sản phẩm");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      await connection.query(
+        `UPDATE products
+         SET category_id = ?, brand_id = ?, name = ?, slug = ?, description = ?
+         WHERE id = ?`,
+        [category_id, brand_id, name, slug, description, productId],
+      );
+
+      await connection.commit();
+      return productId;
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+      if (error.code === "ER_DUP_ENTRY") {
+        throw new ConflictError("Slug already exists");
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
+   * Cập nhật một biến thể cụ thể
+   */
+  static async updateVariant(productId, variantId, variantData) {
+    const {
+      sku,
+      color = null,
+      ram_gb = null,
+      storage_gb = null,
+      screen_size_in = null,
+      cpu = null,
+      gpu = null,
+      price,
+      compare_at_price = null,
+      stock_quantity = 0,
+      image_url = null,
+    } = variantData;
+
+    // Validate
+    if (!sku || price == null) {
+      throw new ValidationError("sku and price are required");
+    }
+    const priceNum = Number(price);
+    if (!Number.isFinite(priceNum) || priceNum < 0) {
+      throw new ValidationError("price must be a non-negative number");
+    }
+    if (compare_at_price !== null && Number(compare_at_price) < priceNum) {
+      throw new ValidationError("compare_at_price must be >= price");
+    }
+    if (!Number.isInteger(stock_quantity) || stock_quantity < 0) {
+      throw new ValidationError(
+        "stock_quantity must be a non-negative integer",
+      );
+    }
+
+    const normalizedImageUrl =
+      image_url && image_url !== undefined && image_url !== ""
+        ? `/${image_url.replace(/^\/+/, "")}`
+        : null;
+
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+
+      // Kiểm tra sản phẩm tồn tại
+      const [productRows] = await connection.query(
+        "SELECT id FROM products WHERE id = ? AND status <> 'archived' FOR UPDATE",
+        [productId],
+      );
+      if (productRows.length === 0) {
+        const error = new Error("Không tìm thấy sản phẩm");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      // Kiểm tra biến thể tồn tại
+      const [variantRows] = await connection.query(
+        "SELECT id FROM product_variants WHERE id = ? AND product_id = ? FOR UPDATE",
+        [variantId, productId],
+      );
+      if (variantRows.length === 0) {
+        const error = new Error("Không tìm thấy biến thể thuộc sản phẩm này");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      // Cập nhật biến thể
+      await connection.query(
+        `UPDATE product_variants
+         SET sku = ?, color = ?, ram_gb = ?, storage_gb = ?, screen_size_in = ?,
+             cpu = ?, gpu = ?, price = ?, compare_at_price = ?, stock_quantity = ?
+         WHERE id = ? AND product_id = ?`,
+        [
+          sku.trim(),
+          color,
+          ram_gb,
+          storage_gb,
+          screen_size_in,
+          cpu,
+          gpu,
+          priceNum,
+          compare_at_price,
+          stock_quantity,
+          variantId,
+          productId,
+        ],
+      );
+
+      // Cập nhật ảnh nếu có
+      if (normalizedImageUrl) {
+        const [imageRows] = await connection.query(
+          `SELECT id FROM product_images
+           WHERE product_id = ? AND variant_id = ?
+           ORDER BY is_primary DESC, sort_order ASC, id ASC
+           LIMIT 1 FOR UPDATE`,
+          [productId, variantId],
+        );
+
+        if (imageRows.length > 0) {
+          await connection.query(
+            "UPDATE product_images SET image_url = ? WHERE id = ?",
+            [normalizedImageUrl, imageRows[0].id],
+          );
+        } else {
+          await connection.query(
+            `INSERT INTO product_images (product_id, variant_id, image_url, is_primary)
+             VALUES (?, ?, ?, 0)`,
+            [productId, variantId, normalizedImageUrl],
+          );
+        }
+      }
+
+      await connection.commit();
+      return variantId;
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+      if (error.code === "ER_DUP_ENTRY") {
+        if (/sku/i.test(error.sqlMessage)) {
+          throw new ConflictError("SKU already exists");
+        }
+        if (/uq_product_variant_configuration/i.test(error.sqlMessage)) {
+          throw new ConflictError(
+            "Biến thể với cấu hình này đã tồn tại (color, RAM, storage)",
+          );
+        }
+        throw new ConflictError("Duplicate entry");
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
+   * Xóa (vô hiệu hóa) một biến thể cụ thể
+   */
+  static async deleteVariant(productId, variantId) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+
+      // Kiểm tra sản phẩm tồn tại
+      const [productRows] = await connection.query(
+        "SELECT id FROM products WHERE id = ? AND status <> 'archived' FOR UPDATE",
+        [productId],
+      );
+      if (productRows.length === 0) {
+        const error = new Error("Không tìm thấy sản phẩm");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      // Kiểm tra biến thể tồn tại
+      const [variantRows] = await connection.query(
+        "SELECT id FROM product_variants WHERE id = ? AND product_id = ? FOR UPDATE",
+        [variantId, productId],
+      );
+      if (variantRows.length === 0) {
+        const error = new Error("Không tìm thấy biến thể thuộc sản phẩm này");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      // Kiểm tra xem sản phẩm có bao nhiêu biến thể active
+      const [countRows] = await connection.query(
+        "SELECT COUNT(*) as count FROM product_variants WHERE product_id = ? AND is_active = 1",
+        [productId],
+      );
+      const activeVariantsCount = countRows[0].count;
+
+      if (activeVariantsCount <= 1) {
+        const error = new Error(
+          "Không thể xóa biến thể cuối cùng. Sản phẩm phải có ít nhất 1 biến thể.",
+        );
+        error.statusCode = 400;
+        throw error;
+      }
+
+      // Vô hiệu hóa biến thể (soft delete)
+      await connection.query(
+        "UPDATE product_variants SET is_active = 0 WHERE id = ? AND product_id = ?",
+        [variantId, productId],
+      );
+
+      await connection.commit();
+      return variantId;
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
    * Archive a product instead of deleting history referenced by orders or reviews.
    */
   static async deleteProduct(productId) {
@@ -511,7 +958,7 @@ class ProductModel {
   }
 
   /**
-   *  Lấy 4 sản phẩm mới nhất
+   *  Lấy 12 sản phẩm mới nhất
    */
   static async getNewProducts() {
     const query = `
@@ -519,7 +966,7 @@ class ProductModel {
             ${queryProductSelect}
         ${queryProductBaseFrom}
         ORDER BY products.created_at DESC
-        LIMIT 4
+        LIMIT 12
     `;
     try {
       const [rows] = await pool.query(query);

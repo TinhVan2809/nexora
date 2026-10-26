@@ -138,6 +138,94 @@ export const addProductValidation = [
 
 export const updateProductValidation = addProductValidation;
 
+export const addVariantValidation = [
+  body('sku')
+    .trim()
+    .isLength({ min: 1, max: 100 })
+    .withMessage('SKU phải có từ 1-100 ký tự'),
+  body('price')
+    .isDecimal({ decimal_digits: '0,2' })
+    .withMessage('Giá phải là số thập phân tối đa 2 chữ số')
+    .custom(value => Number(value) > 0 && Number(value) <= 9999999999.99)
+    .withMessage('Giá phải lớn hơn 0 và không vượt quá 9999999999.99'),
+  body('compare_at_price')
+    .optional({ values: 'null' })
+    .isDecimal({ decimal_digits: '0,2' })
+    .withMessage('Giá so sánh phải là số thập phân tối đa 2 chữ số')
+    .custom(value => Number(value) >= 0 && Number(value) <= 9999999999.99)
+    .withMessage('Giá so sánh không hợp lệ'),
+  body('stock_quantity')
+    .optional()
+    .isInt({ min: 0, max: 4294967295 })
+    .withMessage('Số lượng phải là số nguyên không âm')
+    .toInt(),
+  body('color')
+    .optional({ values: 'null' })
+    .isString()
+    .isLength({ max: 50 })
+    .withMessage('Màu sắc tối đa 50 ký tự'),
+  body('ram_gb')
+    .optional({ values: 'null' })
+    .isInt({ min: 0, max: 65535 })
+    .withMessage('RAM phải là số nguyên từ 0 đến 65535')
+    .toInt(),
+  body('storage_gb')
+    .optional({ values: 'null' })
+    .isInt({ min: 0, max: 4294967295 })
+    .withMessage('Dung lượng lưu trữ phải là số nguyên không âm')
+    .toInt(),
+  body('screen_size_in')
+    .optional({ values: 'null' })
+    .isDecimal({ decimal_digits: '0,1' })
+    .withMessage('Kích thước màn hình tối đa 1 chữ số thập phân')
+    .custom(value => Number(value) >= 0 && Number(value) <= 999.9)
+    .withMessage('Kích thước màn hình không hợp lệ'),
+  body('cpu')
+    .optional({ values: 'null' })
+    .isString()
+    .isLength({ max: 120 })
+    .withMessage('CPU tối đa 120 ký tự'),
+  body('gpu')
+    .optional({ values: 'null' })
+    .isString()
+    .isLength({ max: 120 })
+    .withMessage('GPU tối đa 120 ký tự'),
+  body('image_url')
+    .optional({ values: 'null' })
+    .custom((value) => {
+      if (value === null || value === undefined || value === '') return true;
+      return /^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i.test(value);
+    })
+    .withMessage('Ảnh phải là file .webp trong uploads/products')
+];
+
+export const updateVariantValidation = addVariantValidation;
+
+export const updateProductInfoValidation = [
+  body('name')
+    .trim()
+    .isLength({ min: 1, max: 255 })
+    .withMessage('Tên sản phẩm phải có từ 1-255 ký tự'),
+  body('category_id')
+    .isInt({ min: 1 })
+    .withMessage('category_id phải là số nguyên dương')
+    .toInt(),
+  body('brand_id')
+    .isInt({ min: 1 })
+    .withMessage('brand_id phải là số nguyên dương')
+    .toInt(),
+  body('description')
+    .optional({ values: 'null' })
+    .isString()
+    .withMessage('Mô tả phải là chuỗi'),
+  body('slug')
+    .optional()
+    .trim()
+    .isLength({ min: 1, max: 280 })
+    .matches(/^[a-zA-Z0-9-]+$/)
+    .withMessage('slug chỉ được chứa chữ cái, số và dấu gạch ngang'),
+];
+
 export const productIdValidation = [
   param('productId')
     .isInt({ min: 1 })

@@ -77,12 +77,90 @@ class ProductController {
     }
   }
 
+  // Cập nhật thông tin chung sản phẩm
+  static async updateProductInfo(req, res, next) {
+    try {
+      const productId = Number(req.params.productId);
+      await ProductService.updateProductInfo(productId, req.body, req.user);
+      return successResponse(res, 200, 'Cập nhật thông tin sản phẩm thành công', {
+        productId
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Cập nhật một biến thể
+  static async updateVariant(req, res, next) {
+    try {
+      const { productId, variantId } = req.params;
+      await ProductService.updateVariant(
+        Number(productId),
+        Number(variantId),
+        req.body,
+        req.user
+      );
+      return successResponse(res, 200, 'Cập nhật biến thể thành công', {
+        productId: Number(productId),
+        variantId: Number(variantId)
+      });
+    } catch (error) {
+      try {
+        await cleanupProductImage(req);
+      } catch (cleanupError) {
+        error.cleanupError = cleanupError;
+      }
+      return next(error);
+    }
+  }
+
+  // Thêm biến thể mới cho sản phẩm
+  static async addVariant(req, res, next) {
+    try {
+      const productId = Number(req.params.productId);
+      const variantId = await ProductService.addVariant(
+        productId,
+        req.body,
+        req.user
+      );
+      return successResponse(res, 201, 'Thêm biến thể mới thành công', {
+        productId,
+        variantId
+      });
+    } catch (error) {
+      try {
+        await cleanupProductImage(req);
+      } catch (cleanupError) {
+        error.cleanupError = cleanupError;
+      }
+      return next(error);
+    }
+  }
+
   // Xóa sản phẩm
   static async deleteProduct(req, res, next) {
     try {
       const productId = Number(req.params.productId);
       await ProductService.deleteProduct(productId, req.user);
       return successResponse(res, 200, 'Đã chuyển sản phẩm vào lưu trữ', { productId });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  // Xóa biến thể
+  static async deleteVariant(req, res, next) {
+    try {
+      const { productId, variantId } = req.params;
+      await ProductService.deleteVariant(
+        Number(productId),
+        Number(variantId),
+        req.user
+      );
+      return successResponse(res, 200, 'Đã xóa biến thể thành công', {
+        productId: Number(productId),
+        variantId: Number(variantId)
+      });
     } catch (error) {
       return next(error);
     }

@@ -1,0 +1,278 @@
+"use client";
+
+import { useCreateVariant } from "@/hooks/useProduct";
+import type { CreateVariantInput } from "@/services/type";
+import { RiImageAddLine, RiLoader4Line } from "@remixicon/react";
+import Image from "next/image";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+
+const initialForm = {
+  sku: "",
+  price: "",
+  compare_at_price: "",
+  stock_quantity: "0",
+  color: "",
+  ram_gb: "",
+  storage_gb: "",
+  screen_size_in: "",
+  cpu: "",
+  gpu: "",
+};
+
+const inputClassName =
+  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200";
+
+function optionalNumber(value: string) {
+  return value.trim() === "" ? null : Number(value);
+}
+
+interface AddVariantProps {
+  productId: number;
+  productName: string;
+  onClose?: () => void;
+}
+
+export default function AddVariant({ productId, productName, onClose }: AddVariantProps) {
+  const [form, setForm] = useState(initialForm);
+  const [image, setImage] = useState<File | null>(null);
+  const previewUrl = useMemo(
+    () => (image ? URL.createObjectURL(image) : null),
+    [image],
+  );
+  const createVariant = useCreateVariant(productId);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const setField = (field: keyof typeof initialForm, value: string) => {
+    setForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const input: CreateVariantInput = {
+      sku: form.sku.trim(),
+      price: Number(form.price),
+      compare_at_price: optionalNumber(form.compare_at_price),
+      stock_quantity: Number(form.stock_quantity),
+      color: form.color.trim() || null,
+      ram_gb: optionalNumber(form.ram_gb),
+      storage_gb: optionalNumber(form.storage_gb),
+      screen_size_in: optionalNumber(form.screen_size_in),
+      cpu: form.cpu.trim() || null,
+      gpu: form.gpu.trim() || null,
+      image: image || null,
+    };
+
+    createVariant.mutate(input, {
+      onSuccess: () => {
+        setForm(initialForm);
+        setImage(null);
+        if (onClose) {
+          setTimeout(onClose, 1000);
+        }
+      },
+    });
+  };
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-slate-900">Thêm biến thể mới</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Thêm biến thể mới cho sản phẩm: <span className="font-semibold">{productName}</span>
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-7">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <label className="text-sm font-medium text-slate-700">
+              SKU <span className="text-rose-600">*</span>
+              <input
+                required
+                maxLength={100}
+                value={form.sku}
+                onChange={(event) => setField("sku", event.target.value)}
+                className={inputClassName}
+                placeholder="IP17P-512-BLU"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Giá bán (₫) <span className="text-rose-600">*</span>
+              <input
+                required
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={form.price}
+                onChange={(event) => setField("price", event.target.value)}
+                className={inputClassName}
+                placeholder="29990000"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Giá củ (₫)
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.compare_at_price}
+                onChange={(event) => setField("compare_at_price", event.target.value)}
+                className={inputClassName}
+                placeholder="32990000"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Số lượng tồn kho <span className="text-rose-600">*</span>
+              <input
+                required
+                type="number"
+                min="0"
+                step="1"
+                value={form.stock_quantity}
+                onChange={(event) => setField("stock_quantity", event.target.value)}
+                className={inputClassName}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Màu sắc
+              <input
+                maxLength={50}
+                value={form.color}
+                onChange={(event) => setField("color", event.target.value)}
+                className={inputClassName}
+                placeholder="Xanh"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              RAM (GB)
+              <input
+                type="number"
+                min="0"
+                value={form.ram_gb}
+                onChange={(event) => setField("ram_gb", event.target.value)}
+                className={inputClassName}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Bộ nhớ (GB)
+              <input
+                type="number"
+                min="0"
+                value={form.storage_gb}
+                onChange={(event) => setField("storage_gb", event.target.value)}
+                className={inputClassName}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Màn hình (inch)
+              <input
+                type="number"
+                min="0"
+                step="0.1"
+                value={form.screen_size_in}
+                onChange={(event) => setField("screen_size_in", event.target.value)}
+                className={inputClassName}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              CPU
+              <input
+                maxLength={120}
+                value={form.cpu}
+                onChange={(event) => setField("cpu", event.target.value)}
+                className={inputClassName}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              GPU
+              <input
+                maxLength={120}
+                value={form.gpu}
+                onChange={(event) => setField("gpu", event.target.value)}
+                className={inputClassName}
+              />
+            </label>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-slate-700">
+              Ảnh biến thể (tuỳ chọn)
+              <span className="mt-1.5 flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition hover:border-slate-500 hover:bg-slate-100">
+                {previewUrl ? (
+                  <span className="relative block h-52 w-full">
+                    <Image
+                      src={previewUrl}
+                      alt="Xem trước ảnh biến thể"
+                      fill
+                      unoptimized
+                      className="object-contain p-3"
+                    />
+                  </span>
+                ) : (
+                  <>
+                    <RiImageAddLine size={34} className="text-slate-400" />
+                    <span className="mt-2 text-sm font-semibold text-slate-700">
+                      Chọn ảnh để tải lên
+                    </span>
+                    <span className="mt-1 px-4 text-xs text-slate-500">
+                      JPEG, PNG hoặc WebP; tối đa 10 MB
+                    </span>
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(event) => setImage(event.target.files?.[0] ?? null)}
+                />
+              </span>
+            </label>
+            {image && (
+              <p className="mt-2 truncate text-xs text-slate-500">
+                {image.name} · ảnh sẽ được chuyển sang WebP khi tải lên
+              </p>
+            )}
+          </div>
+        </div>
+
+        {createVariant.isError && (
+          <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+            Không thể thêm biến thể: {createVariant.error.message}
+          </div>
+        )}
+        {createVariant.isSuccess && (
+          <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">
+            Đã thêm biến thể thành công!
+          </p>
+        )}
+
+        <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={createVariant.isPending}
+              className="inline-flex min-w-32 items-center justify-center rounded-[20px] border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Đóng
+            </button>
+          )}
+          <button
+            type="submit"
+            disabled={createVariant.isPending}
+            className="inline-flex min-w-40 items-center justify-center gap-2 rounded-[20px] bg-[#101820] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {createVariant.isPending && <RiLoader4Line className="animate-spin" size={18} />}
+            {createVariant.isPending ? "Đang lưu..." : "Thêm biến thể"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}

@@ -1,10 +1,16 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { productService } from "@/services/api";
+import { cartService, productService } from "@/services/api";
 import type {
+    AddCartItemResponse,
     CreateProductInput,
     CreateProductResponse,
+    CreateVariantInput,
+    CreateVariantResponse,
+    ProductDetailResponse,
     ProductListResponse,
     ProductOptionsResponse,
+    UpdateProductInfoInput,
+    UpdateVariantInput,
 } from "@/services/type";
 
 export function useGetList(page: number, limit = 10) {
@@ -24,6 +30,17 @@ export function useGetProductOptions() {
     });
 }
 
+export function useAddCartItem() {
+    const queryClient = useQueryClient();
+
+    return useMutation<AddCartItemResponse, Error, number>({
+        mutationFn: cartService.addItem,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["cart"] });
+        },
+    });
+}
+
 export function useCreateProduct () {
     const queryClient = useQueryClient();
 
@@ -33,4 +50,72 @@ export function useCreateProduct () {
             await queryClient.invalidateQueries({ queryKey: ["products"] });
         }
     })
+}
+
+export function useCreateVariant(productId: number) {
+    const queryClient = useQueryClient();
+
+    return useMutation<CreateVariantResponse, Error, CreateVariantInput>({
+        mutationFn: (input) => productService.createVariant(productId, input),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["products"] });
+            await queryClient.invalidateQueries({ queryKey: ["product", productId] });
+        }
+    })
+}
+
+export function useUpdateProductInfo(productId: number) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (input: UpdateProductInfoInput) => productService.updateProductInfo(productId, input),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["products"] });
+            await queryClient.invalidateQueries({ queryKey: ["product", productId] });
+        }
+    })
+}
+
+export function useUpdateVariant(productId: number, variantId: number) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (input: UpdateVariantInput) => productService.updateVariant(productId, variantId, input),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["products"] });
+            await queryClient.invalidateQueries({ queryKey: ["product", productId] });
+        }
+    })
+}
+
+export function useDeleteProduct() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (productId: number) => productService.deleteProduct(productId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["products"] });
+        }
+    })
+}
+
+export function useDeleteVariant(productId: number) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (variantId: number) => productService.deleteVariant(productId, variantId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["products"] });
+            await queryClient.invalidateQueries({ queryKey: ["product", productId] });
+        }
+    })
+}
+
+export function useGetDetail(id: number) {
+    return useQuery<ProductDetailResponse, Error>({
+        queryKey: ["product", id],
+        queryFn: () => productService.getDetail(id),
+        enabled: Number.isInteger(id) && id > 0,
+        staleTime: 5 * 60 * 1000,
+    });
 }

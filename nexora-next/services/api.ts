@@ -1,10 +1,16 @@
 import type {
     AuthResponse,
+    AddCartItemResponse,
     CreateProductInput,
     CreateProductResponse,
+    CreateVariantInput,
+    CreateVariantResponse,
     ProductCollectionResponse,
+    ProductDetailResponse,
     ProductListResponse,
     ProductOptionsResponse,
+    UpdateProductInfoInput,
+    UpdateVariantInput,
 } from "@/services/type";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
@@ -88,6 +94,18 @@ export const authService = {
     }
 }
 
+export const cartService = {
+    addItem: async (variantId: number) => {
+        return request<AddCartItemResponse>(`${URL_BASE}/carts/items`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ variant_id: variantId }),
+        })
+    }
+}
+
 // Product api
 export const productService = {
     getListProduct: async (page: number, limit: number, signal?: AbortSignal) => {
@@ -128,6 +146,79 @@ export const productService = {
         return request<CreateProductResponse>(`${URL_BASE}/products`, {
             method: "POST",
             body: formData,
+        })
+    },
+
+    createVariant: async (productId: number, input: CreateVariantInput) => {
+        const formData = new FormData();
+        formData.set("sku", input.sku);
+        formData.set("price", String(input.price));
+        if (input.compare_at_price !== null) {
+            formData.set("compare_at_price", String(input.compare_at_price));
+        }
+        formData.set("stock_quantity", String(input.stock_quantity));
+        if (input.color) formData.set("color", input.color);
+        if (input.ram_gb !== null) formData.set("ram_gb", String(input.ram_gb));
+        if (input.storage_gb !== null) formData.set("storage_gb", String(input.storage_gb));
+        if (input.screen_size_in !== null) formData.set("screen_size_in", String(input.screen_size_in));
+        if (input.cpu) formData.set("cpu", input.cpu);
+        if (input.gpu) formData.set("gpu", input.gpu);
+        if (input.image) formData.set("image", input.image);
+
+        return request<CreateVariantResponse>(`${URL_BASE}/products/${productId}/variants`, {
+            method: "POST",
+            body: formData,
+        })
+    },
+
+    updateProductInfo: async (productId: number, input: UpdateProductInfoInput) => {
+        return request(`${URL_BASE}/products/${productId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(input),
+        })
+    },
+
+    updateVariant: async (productId: number, variantId: number, input: UpdateVariantInput) => {
+        const formData = new FormData();
+        formData.set("sku", input.sku);
+        formData.set("price", String(input.price));
+        if (input.compare_at_price !== null) {
+            formData.set("compare_at_price", String(input.compare_at_price));
+        }
+        formData.set("stock_quantity", String(input.stock_quantity));
+        if (input.color) formData.set("color", input.color);
+        if (input.ram_gb !== null) formData.set("ram_gb", String(input.ram_gb));
+        if (input.storage_gb !== null) formData.set("storage_gb", String(input.storage_gb));
+        if (input.screen_size_in !== null) formData.set("screen_size_in", String(input.screen_size_in));
+        if (input.cpu) formData.set("cpu", input.cpu);
+        if (input.gpu) formData.set("gpu", input.gpu);
+        if (input.image) formData.set("image", input.image);
+
+        return request(`${URL_BASE}/products/${productId}/variants/${variantId}`, {
+            method: "PUT",
+            body: formData,
+        })
+    },
+
+    deleteProduct: async (productId: number) => {
+        return request(`${URL_BASE}/products/${productId}`, {
+            method: "DELETE",
+        })
+    },
+
+    deleteVariant: async (productId: number, variantId: number) => {
+        return request(`${URL_BASE}/products/${productId}/variants/${variantId}`, {
+            method: "DELETE",
+        })
+    },
+
+    getDetail: async (id: number) => {
+        return request<ProductDetailResponse>(`${URL_BASE}/products/${id}`, {
+            method: "GET",
+            credentials: "include",
         })
     }
 }
