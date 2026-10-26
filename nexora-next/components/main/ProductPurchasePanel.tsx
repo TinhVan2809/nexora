@@ -46,18 +46,35 @@ function getVariantStorageRamKey(variant: ProductVariant) {
 }
 
 function getColorSwatch(color: string | null) {
-  const normalizedColor = color?.toLocaleLowerCase("vi");
+  const normalizedColor = color
+    ?.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("vi")
+    .trim();
   const colors: Record<string, string> = {
-    "Black": "#171717",
-    "White": "#ffffff",
-    "platinum": "#cbd5e1",
-    "Gray": "#94a3b8",
-    "Green": "#2563eb",
-    "Blue": "#2563eb",
-    "Violet": "#9333ea",
-    "Yellow": "#eab308",
-    "Pink": "#ec4899",
-    "Red": "#dc2626",
+    black: "#171717",
+    den: "#171717",
+    white: "#ffffff",
+    trang: "#ffffff",
+    silver: "#cbd5e1",
+    platinum: "#cbd5e1",
+    bac: "#cbd5e1",
+    gray: "#94a3b8",
+    grey: "#94a3b8",
+    xam: "#94a3b8",
+    green: "#16a34a",
+    "xanh la": "#16a34a",
+    blue: "#2563eb",
+    "xanh duong": "#2563eb",
+    violet: "#9333ea",
+    purple: "#9333ea",
+    tim: "#9333ea",
+    yellow: "#eab308",
+    vang: "#eab308",
+    pink: "#ec4899",
+    hong: "#ec4899",
+    red: "#dc2626",
+    do: "#dc2626",
   };
   return normalizedColor ? colors[normalizedColor] ?? "#94a3b8" : "#e2e8f0";
 }
@@ -138,7 +155,7 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
   const canAddToCart =
     selectedVariant !== null && selectedVariant.stock_quantity > 0;
   const needsLogin =
-    addToCart.error?.message.toLocaleLowerCase().includes("đăng nhập") ||
+    addToCart.error?.message.toLocaleLowerCase().includes("Login") ||
     addToCart.error?.message.toLocaleLowerCase().includes("session");
 
   const selectColor = (option: ProductColorOption) => {
@@ -217,11 +234,12 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
             </h1>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span className="font-semibold">
-                {product.average_rating > 0
-                  && `★ ${product.average_rating.toFixed(1)} / 5`}
-              </span>
+              {product.average_rating > 0 &&
+                <span className="font-semibold">
 
+                  `★ ${product.average_rating.toFixed(1)}/5`
+                </span>
+              }
               <span className="text-slate-500">
                 {product.review_count} đánh giá
               </span>
@@ -267,7 +285,7 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
               )}
 
               {product.variant_options.colors.length > 0 && (
-                <fieldset className="mt-6 border-t border-slate-100 pt-5">
+                <fieldset className="mt-6 border-t border-slate-100">
                   <div className="mt-3 flex flex-wrap gap-2">
                     {product.variant_options.colors.map((option) => {
                       const isSelected = selectedColor === option.color;
@@ -279,14 +297,16 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
                           aria-pressed={isSelected}
                           onClick={() => selectColor(option)}
                           className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${isSelected
-                              ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
-                              : "border-slate-200 hover:border-slate-400"
+                            ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
+                            : "border-slate-200 hover:border-slate-400"
                             } disabled:cursor-not-allowed disabled:opacity-40`}
                         >
                           <span
                             aria-hidden="true"
                             className="size-4 rounded-full border border-black/15"
-                            style={{ backgroundColor: getColorSwatch(option.color) }}
+                            style={{
+                              backgroundColor: getColorSwatch(option.color),
+                            }}
                           />
                           {option.color || "Mặc định"}
                         </button>
@@ -297,7 +317,7 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
               )}
 
               {product.variant_options.storage_ram.length > 0 && (
-                <fieldset className="mt-5 border-t border-slate-100 pt-5">
+                <fieldset className="mt-5 border-t border-slate-100">
                   <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {product.variant_options.storage_ram.map((option) => {
                       const optionKey = getStorageRamKey(option);
@@ -316,21 +336,24 @@ export default function ProductPurchasePanel({ product }: { product: ProductDeta
                           disabled={!option.in_stock}
                           aria-pressed={isSelected}
                           onClick={() => selectStorageRam(option)}
-                          className={`rounded-lg border px-3 py-2.5 text-left transition ${isSelected
-                              ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
-                              : "border-slate-200 hover:border-slate-400"
-                            } disabled:cursor-not-allowed disabled:opacity-40`}
+                          className={`rounded-lg border px-3 py-2.5 transition ${isSelected
+                            ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
+                            : "border-slate-200 hover:border-slate-400"
+                            } disabled:cursor-not-allowed disabled:opacity-40 text-left`}
                         >
-                          <span className="block text-sm font-semibold text-slate-800">
+                          <div className="flex gap-1 items-center ">
+                            <span className="text-sm text-slate-800">
                             {option.storage_gb !== null
                               ? `${option.storage_gb} GB`
                               : "Mặc định"}
                           </span>
-                          <span className="mt-0.5 block text-xs text-slate-500">
-                            RAM {option.ram_gb !== null ? `${option.ram_gb} GB` : "—"}
+                          <span>+</span>
+                          <span className="text-sm text-slate-800">
+                            {option.ram_gb !== null ? `${option.ram_gb} GB` : "—"}
                           </span>
+                          </div>
                           {!matchesSelectedColor && option.in_stock && (
-                            <span className="mt-1 block text-[11px] text-slate-400">
+                            <span className="text-[11px] text-slate-400">
                               Chuyển màu khả dụng
                             </span>
                           )}
