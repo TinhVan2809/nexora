@@ -163,6 +163,7 @@ export const productService = {
         if (input.screen_size_in !== null) formData.set("screen_size_in", String(input.screen_size_in));
         if (input.cpu) formData.set("cpu", input.cpu);
         if (input.gpu) formData.set("gpu", input.gpu);
+        formData.set("specifications", JSON.stringify(input.specifications));
         if (input.image) formData.set("image", input.image);
 
         return request<CreateVariantResponse>(`${URL_BASE}/products/${productId}/variants`, {
@@ -195,6 +196,7 @@ export const productService = {
         if (input.screen_size_in !== null) formData.set("screen_size_in", String(input.screen_size_in));
         if (input.cpu) formData.set("cpu", input.cpu);
         if (input.gpu) formData.set("gpu", input.gpu);
+        formData.set("specifications", JSON.stringify(input.specifications));
         if (input.image) formData.set("image", input.image);
 
         return request(`${URL_BASE}/products/${productId}/variants/${variantId}`, {

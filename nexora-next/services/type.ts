@@ -16,6 +16,7 @@ export interface ProductVariant {
   screen_size_in: number | null;
   cpu: string | null;
   gpu: string | null;
+  specifications: Record<string, unknown> | null;
   price: number;
   compare_at_price: number | null;
   stock_quantity: number;
@@ -121,6 +122,7 @@ export interface CreateVariantInput {
   screen_size_in: number | null;
   cpu: string | null;
   gpu: string | null;
+  specifications: Record<string, unknown> | null;
   image?: File | null;
 }
 
@@ -143,6 +145,7 @@ export interface UpdateVariantInput {
   screen_size_in: number | null;
   cpu: string | null;
   gpu: string | null;
+  specifications: Record<string, unknown> | null;
   image?: File | null;
 }
 

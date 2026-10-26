@@ -1,7 +1,10 @@
 import express from 'express';
 import ProductController from '../controllers/productController.js';
 import { authenticate, authorizeAdmin } from '../middlewares/authMiddleware.js';
-import { receiveProductImage } from '../middlewares/productImageMiddleware.js';
+import {
+  receiveOptionalProductImage,
+  receiveProductImage
+} from '../middlewares/productImageMiddleware.js';
 import {
   addProductValidation,
   handleProductValidationErrors,
@@ -38,7 +41,7 @@ router.post(
   '/:productId/variants',
   authenticate,
   authorizeAdmin,
-  receiveProductImage,
+  receiveOptionalProductImage,
   productIdValidation,
   addVariantValidation,
   handleProductValidationErrors,
@@ -57,7 +60,7 @@ router.put(
   '/:productId/variants/:variantId',
   authenticate,
   authorizeAdmin,
-  receiveProductImage,
+  receiveOptionalProductImage,
   productVariantIdValidation,
   updateVariantValidation,
   handleProductValidationErrors,

@@ -6,8 +6,8 @@ import type { Product } from "@/services/type";
 import { RiArrowLeftSLine, RiArrowRightSLine, RiImageLine, RiAddLine } from "@remixicon/react";
 import Image from "next/image";
 import { useState } from "react";
-import AddVariant from "@/components/admin/AddVariant";
 import EditProduct from "@/components/admin/EditProduct";
+import VariantManager from "@/components/admin/VariantManager";
 
 const PAGE_SIZE = 10;
 const currencyFormatter = new Intl.NumberFormat("vi-VN", {
@@ -196,9 +196,8 @@ export default function ProductList() {
 
       {selectedProduct && !editingProduct && (
         <div className="mb-6">
-          <AddVariant
-            productId={Number(selectedProduct.id)}
-            productName={selectedProduct.name}
+          <VariantManager
+            product={selectedProduct}
             onClose={() => setSelectedProduct(null)}
           />
         </div>

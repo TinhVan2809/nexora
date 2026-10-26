@@ -25,6 +25,26 @@ const createProductSlug = (name) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+const normalizeVariantSpecifications = (specifications) => {
+  if (specifications === null || specifications === undefined) {
+    return null;
+  }
+  if (
+    typeof specifications !== "object" ||
+    Array.isArray(specifications)
+  ) {
+    throw new ValidationError("specifications must be a JSON object");
+  }
+  return specifications;
+};
+
+const parseJsonObject = (value) => {
+  if (typeof value !== "string") {
+    return value;
+  }
+  return JSON.parse(value);
+};
+
 const queryProductSelect = `
     products.id,
     products.name,
@@ -171,6 +191,7 @@ class ProductModel {
         product_variants.screen_size_in,
         product_variants.cpu,
         product_variants.gpu,
+        product_variants.specifications,
         product_variants.price,
         product_variants.compare_at_price,
         product_variants.stock_quantity,
@@ -216,6 +237,7 @@ class ProductModel {
             : Number(variant.screen_size_in),
         cpu: variant.cpu,
         gpu: variant.gpu,
+        specifications: parseJsonObject(variant.specifications),
         price: Number(variant.price),
         compare_at_price:
           variant.compare_at_price === null
@@ -327,6 +349,7 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
+      specifications = null,
       compare_at_price = null,
       stock_quantity = 0,
     } = variant;
@@ -363,6 +386,8 @@ class ProductModel {
     const normalizedImageUrl = image_url
       ? `/${image_url.replace(/^\/+/, "")}`
       : null;
+    const normalizedSpecifications =
+      normalizeVariantSpecifications(specifications);
 
     const connection = await pool.getConnection();
     try {
@@ -378,8 +403,8 @@ class ProductModel {
       const [variantResult] = await connection.execute(
         `INSERT INTO product_variants
          (product_id, sku, color, ram_gb, storage_gb, screen_size_in,
-          cpu, gpu, price, compare_at_price, stock_quantity)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          cpu, gpu, specifications, price, compare_at_price, stock_quantity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           productId,
           sku,
@@ -389,6 +414,9 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
+          normalizedSpecifications === null
+            ? null
+            : JSON.stringify(normalizedSpecifications),
           price,
           compare_at_price,
           stock_quantity,
@@ -447,6 +475,7 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
+      specifications = null,
       price,
       compare_at_price = null,
       stock_quantity = 0,
@@ -459,6 +488,8 @@ class ProductModel {
     }
 
     const normalizedImageUrl = `/${image_url.replace(/^\/+/, "")}`;
+    const normalizedSpecifications =
+      normalizeVariantSpecifications(specifications);
     const connection = await pool.getConnection();
 
     try {
@@ -494,7 +525,7 @@ class ProductModel {
       await connection.query(
         `UPDATE product_variants
                  SET sku = ?, color = ?, ram_gb = ?, storage_gb = ?, screen_size_in = ?,
-                     cpu = ?, gpu = ?, price = ?, compare_at_price = ?, stock_quantity = ?
+                     cpu = ?, gpu = ?, specifications = ?, price = ?, compare_at_price = ?, stock_quantity = ?
                  WHERE id = ? AND product_id = ?`,
         [
           sku,
@@ -504,6 +535,9 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
+          normalizedSpecifications === null
+            ? null
+            : JSON.stringify(normalizedSpecifications),
           price,
           compare_at_price,
           stock_quantity,
@@ -566,6 +600,7 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
+      specifications = null,
       price,
       compare_at_price = null,
       stock_quantity = 0,
@@ -602,6 +637,8 @@ class ProductModel {
       image_url && image_url !== undefined
         ? `/${image_url.replace(/^\/+/, "")}`
         : null;
+    const normalizedSpecifications =
+      normalizeVariantSpecifications(specifications);
 
     const connection = await pool.getConnection();
     try {
@@ -622,8 +659,8 @@ class ProductModel {
       const [variantResult] = await connection.execute(
         `INSERT INTO product_variants
          (product_id, sku, color, ram_gb, storage_gb, screen_size_in,
-          cpu, gpu, price, compare_at_price, stock_quantity)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          cpu, gpu, specifications, price, compare_at_price, stock_quantity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           productId,
           sku.trim(),
@@ -633,6 +670,9 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
+          normalizedSpecifications === null
+            ? null
+            : JSON.stringify(normalizedSpecifications),
           priceNum,
           compare_at_price,
           stock_quantity,
@@ -744,6 +784,7 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
+      specifications = null,
       price,
       compare_at_price = null,
       stock_quantity = 0,
@@ -771,6 +812,8 @@ class ProductModel {
       image_url && image_url !== undefined && image_url !== ""
         ? `/${image_url.replace(/^\/+/, "")}`
         : null;
+    const normalizedSpecifications =
+      normalizeVariantSpecifications(specifications);
 
     const connection = await pool.getConnection();
     try {
@@ -802,7 +845,7 @@ class ProductModel {
       await connection.query(
         `UPDATE product_variants
          SET sku = ?, color = ?, ram_gb = ?, storage_gb = ?, screen_size_in = ?,
-             cpu = ?, gpu = ?, price = ?, compare_at_price = ?, stock_quantity = ?
+             cpu = ?, gpu = ?, specifications = ?, price = ?, compare_at_price = ?, stock_quantity = ?
          WHERE id = ? AND product_id = ?`,
         [
           sku.trim(),
@@ -812,6 +855,9 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
+          normalizedSpecifications === null
+            ? null
+            : JSON.stringify(normalizedSpecifications),
           priceNum,
           compare_at_price,
           stock_quantity,

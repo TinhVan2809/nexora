@@ -57,52 +57,75 @@ function parseVariant(req) {
   }
 }
 
-export function receiveProductImage(req, res, next) {
-  multipartParser(req, res, async error => {
-    if (error) {
-      if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
-        return errorResponse(res, 413, 'Ảnh sản phẩm không được vượt quá 10 MB');
-      }
-      if (error instanceof multer.MulterError) {
-        return errorResponse(res, 400, 'Yêu cầu tải ảnh không hợp lệ');
-      }
-      return next(error);
-    }
+function parseSpecifications(req) {
+  if (typeof req.body.specifications !== 'string') {
+    return;
+  }
 
-    if (!req.file) {
-      return errorResponse(res, 400, 'Vui lòng chọn ảnh sản phẩm');
-    }
-
-    try {
-      parseVariant(req);
-      try {
-        await sharp(req.file.buffer, { limitInputPixels: 40_000_000 }).metadata();
-      } catch {
-        return errorResponse(res, 400, 'Không thể đọc ảnh. Vui lòng chọn file ảnh hợp lệ.');
-      }
-
-      await mkdir(productImagesDirectory, { recursive: true });
-
-      const filename = `${randomUUID()}.webp`;
-      const imagePath = join(productImagesDirectory, filename);
-      req.productImagePath = imagePath;
-      req.body.image_url = `/uploads/products/${filename}`;
-      await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
-        .rotate()
-        .webp({ quality: 82 })
-        .toFile(imagePath);
-
-      return next();
-    } catch (conversionError) {
-      try {
-        await cleanupProductImage(req);
-      } catch (cleanupError) {
-        conversionError.cleanupError = cleanupError;
-      }
-      if (conversionError.statusCode) {
-        return errorResponse(res, conversionError.statusCode, conversionError.message);
-      }
-      return next(conversionError);
-    }
-  });
+  try {
+    req.body.specifications = JSON.parse(req.body.specifications);
+  } catch {
+    const error = new Error('Thông số kỹ thuật biến thể phải là JSON hợp lệ');
+    error.statusCode = 400;
+    throw error;
+  }
 }
+
+function receiveProductImageWithOptions(required) {
+  return function receiveProductImageMiddleware(req, res, next) {
+    multipartParser(req, res, async error => {
+      if (error) {
+        if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
+          return errorResponse(res, 413, 'Ảnh sản phẩm không được vượt quá 10 MB');
+        }
+        if (error instanceof multer.MulterError) {
+          return errorResponse(res, 400, 'Yêu cầu tải ảnh không hợp lệ');
+        }
+        return next(error);
+      }
+
+      if (!req.file && required) {
+        return errorResponse(res, 400, 'Vui lòng chọn ảnh sản phẩm');
+      }
+
+      try {
+        parseVariant(req);
+        parseSpecifications(req);
+        if (!req.file) {
+          return next();
+        }
+        try {
+          await sharp(req.file.buffer, { limitInputPixels: 40_000_000 }).metadata();
+        } catch {
+          return errorResponse(res, 400, 'Không thể đọc ảnh. Vui lòng chọn file ảnh hợp lệ.');
+        }
+
+        await mkdir(productImagesDirectory, { recursive: true });
+
+        const filename = `${randomUUID()}.webp`;
+        const imagePath = join(productImagesDirectory, filename);
+        req.productImagePath = imagePath;
+        req.body.image_url = `/uploads/products/${filename}`;
+        await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
+          .rotate()
+          .webp({ quality: 82 })
+          .toFile(imagePath);
+
+        return next();
+      } catch (conversionError) {
+        try {
+          await cleanupProductImage(req);
+        } catch (cleanupError) {
+          conversionError.cleanupError = cleanupError;
+        }
+        if (conversionError.statusCode) {
+          return errorResponse(res, conversionError.statusCode, conversionError.message);
+        }
+        return next(conversionError);
+      }
+    });
+  };
+}
+
+export const receiveProductImage = receiveProductImageWithOptions(true);
+export const receiveOptionalProductImage = receiveProductImageWithOptions(false);
