@@ -267,7 +267,7 @@ export default function ProductPurchasePanel({
                 NEW RELEASE
               </p>
             </div>
-            <h1 className="mt-2 sm:text-[34px] tracking-tight text-[#111111] text-xl flex flex-col font-manrope font-[500]">
+            <h1 className="mt-2 sm:text-[34px] tracking-tight text-[#111111] text-xl flex flex-col font-manrope font-medium">
               {product.name}
               <span className="text-sm text-[#626262c9] mt-1">
                 Powerful performance. Precision engineering.
