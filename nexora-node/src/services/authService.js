@@ -100,12 +100,9 @@ class AuthService {
 
     return {
       user: {
-        id: user.id,
         full_name: user.full_name,
         email: user.email,
-        phone: user.phone,
         role: user.role,
-        created_at: user.created_at
       },
       ...tokens
     };

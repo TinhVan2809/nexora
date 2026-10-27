@@ -195,3 +195,20 @@ export interface AuthResponse {
     };
   };
 }
+
+export interface MeResponse {
+  success: boolean;
+  message: string;
+  data: {
+    user: {
+      id: number | string;
+      full_name: string;
+      email: string;
+      phone: string | null;
+      role: "admin" | "customer";
+      status: string;
+      email_verified_at: string | null;
+      created_at: string;
+    };
+  };
+}

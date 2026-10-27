@@ -13,6 +13,9 @@ import {
   RiShieldCheckLine,
   RiShoppingBagLine,
   RiTruckLine,
+  RiHeartLine,
+  RiCheckboxBlankCircleFill,
+  RiCornerUpLeftFill
 } from "@remixicon/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -153,6 +156,10 @@ export default function ProductPurchasePanel({
         : "",
   );
   const addToCart = useAddCartItem();
+  const [quantity, setQuantity] = useState(1);
+
+  const decreaseQty = () => setQuantity((q) => Math.max(1, q - 1));
+  const increaseQty = () => setQuantity((q) => q + 1);
 
   const selectedVariant =
     chooseVariant(product.variants, selectedColor, selectedStorageRam) ??
@@ -260,34 +267,31 @@ export default function ProductPurchasePanel({
                 NEW RELEASE
               </p>
             </div>
-            <h1 className="mt-2 text-xl tracking-tight text-slate-900 sm:text-4xl flex flex-col">
+            <h1 className="mt-2 sm:text-[34px] tracking-tight text-[#111111] text-xl flex flex-col font-manrope font-[500]">
               {product.name}
               <span className="text-sm text-[#626262c9] mt-1">
                 Powerful performance. Precision engineering.
               </span>
             </h1>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm justify-between">
+
               {product.average_rating > 0 && (
                 <span className="font-semibold">
-                  `★ ${product.average_rating.toFixed(1)}/5`
+                  ★ ${product.average_rating.toFixed(1)}/5
                 </span>
               )}
-              <span className="text-[#666]">
-                {product.review_count} reviews
+              <span className="text-[#666] underline underline-offset-2 cursor-pointer">
+                ({product.review_count} reviews)
               </span>
 
-              <span className="font-medium text-[#666]">
-                {product.stock_quantity > 0
-                  ? `Inventory ${product.stock_quantity}`
-                  : "Tạm hết hàng"}
-              </span>
+              <p className="text-[#666] underline underline-offset-2 cursor-pointer">Write a review</p>
             </div>
 
             <div className="mt-6 rounded-2xl">
               <div className="flex flex-wrap items-baseline gap-3">
                 {price !== null ? (
-                  <span className="text-[31px] font-bold text-slate-900">
+                  <span className="text-[31px] font-bold text-slate-900 font-manrope">
                     {formatPrice(price)}
                   </span>
                 ) : (
@@ -305,7 +309,7 @@ export default function ProductPurchasePanel({
                 {compareAtPrice !== null &&
                   price !== null &&
                   compareAtPrice > price && (
-                    <span className="text-[9px] py-1.25 px-1.75 font-bold bg-[#eee]">
+                    <span className="text-[10px] py-1.25 px-1.75 font-bold bg-[#eee] font-manrope">
                       SAVE {formatPrice(compareAtPrice - price)}
                     </span>
                   )}
@@ -318,8 +322,14 @@ export default function ProductPurchasePanel({
                 </p>
               )}
 
+              <span className="font-medium text-[#666] flex mt-5">
+                {product.stock_quantity > 0
+                  ? <span className="flex items-center gap-1 font-bold text-sm"><RiCheckboxBlankCircleFill size={10} color="green" /> In stock - <span className="font-medium text-[#888]">Inventory {product.stock_quantity}</span></span>
+                  : "Tạm hết hàng"}
+              </span>
+
               {product.variant_options.colors.length > 0 && (
-                <fieldset className="mt-6 border-t border-slate-100 pt-4">
+                <fieldset className="mt-6 border-t border-[#e5e5e2] pt-4">
                   <span className="text-[#111111] text-xs font-semibold">Color</span>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {product.variant_options.colors.map((option) => {
@@ -331,11 +341,10 @@ export default function ProductPurchasePanel({
                           disabled={!option.in_stock}
                           aria-pressed={isSelected}
                           onClick={() => selectColor(option)}
-                          className={`inline-flex items-center gap-2 rounded-full border p-1 text-sm transition ${
-                            isSelected
-                              ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
-                              : "border-slate-200 hover:border-slate-400"
-                          } disabled:cursor-not-allowed disabled:opacity-40`}
+                          className={`inline-flex items-center gap-2 rounded-full border p-1 text-sm transition ${isSelected
+                            ? "border-[#101820] bg-slate-50 ring-1 ring-[#101820]"
+                            : "border-slate-200 hover:border-slate-400"
+                            } disabled:cursor-not-allowed disabled:opacity-40`}
                         >
                           <span
                             aria-hidden="true"
@@ -345,7 +354,7 @@ export default function ProductPurchasePanel({
                             }}
                           />
                         </button>
-                        
+
                       );
                     })}
                   </div>
@@ -373,11 +382,10 @@ export default function ProductPurchasePanel({
                           disabled={!option.in_stock}
                           aria-pressed={isSelected}
                           onClick={() => selectStorageRam(option)}
-                          className={` border px-3 py-2.5 transition font-semibold ${
-                            isSelected
-                              ? "bg-[#171717] text-white"
-                              : "border-slate-200 hover:border-slate-400"
-                          } disabled:cursor-not-allowed disabled:opacity-40 `}
+                          className={` border px-3 py-2.5 transition font-semibold ${isSelected
+                            ? "bg-[#171717] text-white"
+                            : "border-slate-200 hover:border-slate-400"
+                            } disabled:cursor-not-allowed disabled:opacity-40 `}
                         >
                           <div className="flex gap-1 items-center justify-center">
                             <span className="text-xs">
@@ -408,23 +416,71 @@ export default function ProductPurchasePanel({
                 <p className="text-[#5f5f5f] text-sm flex flex-col gap-3">{product.description} <span className="underline underline-offset-2 text-black text-xs font-bold cursor-pointer">View all description</span></p>
               </div>
 
-              <button
-                type="button"
-                disabled={!canAddToCart || addToCart.isPending}
-                onClick={() => {
-                  if (selectedVariant) {
-                    addToCart.mutate(Number(selectedVariant.id));
-                  }
-                }}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[30px] bg-[#101820] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-              >
-                <RiShoppingBagLine size={19} />
-                {addToCart.isPending
-                  ? "Đang thêm vào giỏ..."
-                  : canAddToCart
-                    ? "Thêm vào giỏ hàng"
-                    : "Phiên bản đã hết hàng"}
-              </button>
+              <div className="flex flex-col gap-3 mt-8">
+                {/* Row: quantity + add to cart + like */}
+                <div className="flex items-stretch gap-2">
+                  {/* Quantity stepper */}
+                  <div className="flex items-center border border-gray-300 rounded-sm overflow-hidden shrink-0">
+                    <button
+                      type="button"
+                      onClick={decreaseQty}
+                      disabled={quantity <= 1}
+                      className="w-10 h-full flex items-center justify-center text-lg font-light text-gray-700 hover:bg-gray-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label="Giảm số lượng"
+                    >
+                      −
+                    </button>
+                    <span className="w-10 text-center text-sm font-medium select-none py-3.5">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={increaseQty}
+                      className="w-10 h-full flex items-center justify-center text-lg font-light text-gray-700 hover:bg-gray-100 transition"
+                      aria-label="Tăng số lượng"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  {/* Add to cart */}
+                  <button
+                    type="button"
+                    disabled={!canAddToCart || addToCart.isPending}
+                    onClick={() => {
+                      if (selectedVariant) {
+                        addToCart.mutate({ variantId: Number(selectedVariant.id), quantity });
+                      }
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-2 bg-[#101820] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                  >
+                    <RiShoppingBagLine size={19} />
+                    {addToCart.isPending
+                      ? "Đang thêm vào giỏ..."
+                      : canAddToCart
+                        ? "Thêm vào giỏ hàng"
+                        : "Phiên bản đã hết hàng"}
+                  </button>
+
+                  {/* Like button */}
+                  <button
+                    type="button"
+                    className="flex items-center justify-center border border-gray-300 px-3.5 py-3.5 text-gray-600 rounded-sm shrink-0"
+                    aria-label="Yêu thích"
+                  >
+                    <RiHeartLine size={20} />
+                  </button>
+                </div>
+
+                {/* Buy Now */}
+                <button
+                  type="button"
+                  disabled={!canAddToCart}
+                  className="w-full border border-[#101820] py-3.5 text-sm font-semibold text-[#101820] hover:bg-gray-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Mua ngay
+                </button>
+              </div>
 
               {addToCart.isSuccess && (
                 <p role="status" className="mt-3 text-sm text-emerald-700">
@@ -448,18 +504,36 @@ export default function ProductPurchasePanel({
                 </p>
               )}
 
-              <div className="mt-5 grid gap-3 border-t border-slate-100 pt-4 text-sm text-slate-600 sm:grid-cols-2">
-                <p className="flex items-center gap-2">
+              <div className="mt-5 grid gap-3 border-t border-[#e5e5e2] pt-4 text-sm text-slate-600 sm:grid-cols-3">
+                <div className="flex items-center gap-2 px-3">
                   <RiTruckLine className="shrink-0 text-slate-800" size={19} />
-                  Giao hàng toàn quốc
-                </p>
-                <p className="flex items-center gap-2">
+                  <p className="flex flex-col ">
+                    <span className="text-sm text-[#111111] font-semibold">Free shiping</span>
+                    <span className="text-xs text-[#777777]">On orders over $499</span>
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 border-l border-r border-[#e5e5e2] px-3">
+                  <RiCornerUpLeftFill
+                    className="shrink-0 text-slate-800"
+                    size={19}
+                  />
+                  <p className="flex flex-col ">
+                    <span className="text-sm text-[#111111] font-semibold">30-day returns</span>
+                    <span className="text-xs text-[#777777]">Simple and stress-free</span>
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 px-3">
                   <RiShieldCheckLine
                     className="shrink-0 text-slate-800"
                     size={19}
                   />
-                  Bảo hành chính hãng
-                </p>
+                  <p className="flex flex-col ">
+                    <span className="text-sm text-[#111111] font-semibold">2-year warranty</span>
+                    <span className="text-xs text-[#777777]">Official coverage</span>
+                  </p>
+                </div>
               </div>
             </div>
 

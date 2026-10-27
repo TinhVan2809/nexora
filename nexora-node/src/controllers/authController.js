@@ -110,17 +110,14 @@ class AuthController {
    * @route   GET /api/auth/me
    * @desc    Lấy thông tin user hiện tại
    * @access  Private
+   * @optimization req.user đã được populate bởi authenticate middleware,
+   *               không cần query DB thêm lần nữa.
    */
-  static async getCurrentUser(req, res, next) {
-    try {
-      const userId = req.user.id;
-
-      const user = await AuthService.getCurrentUser(userId);
-
-      return successResponse(res, 200, 'Lấy thông tin user thành công', { user });
-    } catch (error) {
-      next(error);
-    }
+  static getCurrentUser(req, res) {
+    const { full_name, email, phone, role, email_verified_at } = req.user;
+    return successResponse(res, 200, 'Lấy thông tin user thành công', {
+      user: { full_name, email, phone, role, email_verified_at }
+    });
   }
 
   /**

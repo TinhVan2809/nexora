@@ -1,5 +1,6 @@
 import type {
     AuthResponse,
+    MeResponse,
     AddCartItemResponse,
     CreateProductInput,
     CreateProductResponse,
@@ -91,17 +92,23 @@ export const authService = {
             },
             body: JSON.stringify(formData),
         })
-    }
+    },
+
+    getMe: () => {
+        return request<MeResponse>(`${URL_BASE}/auth/me`, {
+            method: "GET",
+        })
+    },
 }
 
 export const cartService = {
-    addItem: async (variantId: number) => {
+    addItem: async ({ variantId, quantity }: { variantId: number; quantity: number }) => {
         return request<AddCartItemResponse>(`${URL_BASE}/carts/items`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({ variant_id: variantId }),
+            body: JSON.stringify({ variant_id: variantId, quantity }),
         })
     }
 }

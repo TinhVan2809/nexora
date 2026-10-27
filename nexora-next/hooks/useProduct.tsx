@@ -33,7 +33,7 @@ export function useGetProductOptions() {
 export function useAddCartItem() {
     const queryClient = useQueryClient();
 
-    return useMutation<AddCartItemResponse, Error, number>({
+    return useMutation<AddCartItemResponse, Error, { variantId: number; quantity: number }>({
         mutationFn: cartService.addItem,
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["cart"] });
