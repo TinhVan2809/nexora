@@ -6,6 +6,8 @@ import { handleValidationErrors } from '../middlewares/validationMiddleware.js';
 
 const router = express.Router();
 
+router.get('/items', authenticate, CartController.getItems);
+
 router.post(
   '/items',
   authenticate,

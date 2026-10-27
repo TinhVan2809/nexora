@@ -1,6 +1,91 @@
 import { pool } from '../config/database.js';
 
 class CartModel {
+  static async getItems(userId) {
+    const [rows] = await pool.query(
+      `SELECT
+         cart_items.id AS cart_item_id,
+         cart_items.quantity,
+         product_variants.id AS variant_id,
+         product_variants.sku,
+         product_variants.color,
+         product_variants.ram_gb,
+         product_variants.storage_gb,
+         product_variants.screen_size_in,
+         product_variants.cpu,
+         product_variants.gpu,
+         product_variants.price,
+         product_variants.compare_at_price,
+         product_variants.stock_quantity,
+         product_variants.is_active,
+         products.id AS product_id,
+         products.name AS product_name,
+         products.slug AS product_slug,
+         brands.name AS brand_name,
+         COALESCE(
+           (
+             SELECT product_images.image_url
+             FROM product_images
+             WHERE product_images.product_id = products.id
+               AND product_images.variant_id = product_variants.id
+             ORDER BY product_images.is_primary DESC, product_images.sort_order, product_images.id
+             LIMIT 1
+           ),
+           (
+             SELECT product_images.image_url
+             FROM product_images
+             WHERE product_images.product_id = products.id
+               AND product_images.variant_id IS NULL
+             ORDER BY product_images.is_primary DESC, product_images.sort_order, product_images.id
+             LIMIT 1
+           )
+         ) AS image_url
+       FROM carts
+       INNER JOIN cart_items ON cart_items.cart_id = carts.id
+       INNER JOIN product_variants ON product_variants.id = cart_items.variant_id
+       INNER JOIN products ON products.id = product_variants.product_id
+       LEFT JOIN brands ON brands.id = products.brand_id
+       WHERE carts.user_id = ?
+       ORDER BY cart_items.created_at DESC, cart_items.id DESC`,
+      [userId]
+    );
+
+    const items = rows.map(row => {
+      const quantity = Number(row.quantity);
+      const price = Number(row.price);
+      return {
+        cart_item_id: row.cart_item_id,
+        variant_id: row.variant_id,
+        product_id: row.product_id,
+        product_name: row.product_name,
+        product_slug: row.product_slug,
+        brand_name: row.brand_name,
+        sku: row.sku,
+        color: row.color,
+        ram_gb: row.ram_gb === null ? null : Number(row.ram_gb),
+        storage_gb: row.storage_gb === null ? null : Number(row.storage_gb),
+        screen_size_in:
+          row.screen_size_in === null ? null : Number(row.screen_size_in),
+        cpu: row.cpu,
+        gpu: row.gpu,
+        price,
+        compare_at_price:
+          row.compare_at_price === null ? null : Number(row.compare_at_price),
+        quantity,
+        stock_quantity: Number(row.stock_quantity),
+        is_available: Boolean(row.is_active),
+        image_url: row.image_url,
+        subtotal: price * quantity
+      };
+    });
+
+    return {
+      items,
+      total_quantity: items.reduce((total, item) => total + item.quantity, 0),
+      total_amount: items.reduce((total, item) => total + item.subtotal, 0)
+    };
+  }
+
   static async addItem(userId, variantId) {
     const connection = await pool.getConnection();
 

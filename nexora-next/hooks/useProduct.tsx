@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { cartService, productService } from "@/services/api";
 import type {
     AddCartItemResponse,
+    CartItemsResponse,
     CreateProductInput,
     CreateProductResponse,
     CreateVariantInput,
@@ -38,6 +39,15 @@ export function useAddCartItem() {
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["cart"] });
         },
+    });
+}
+
+export function useGetCartItems(userId: number | string | null, enabled: boolean) {
+    return useQuery<CartItemsResponse, Error>({
+        queryKey: ["cart", userId, "items"],
+        queryFn: cartService.getItems,
+        enabled: enabled && userId !== null,
+        staleTime: 30 * 1000,
     });
 }
 

@@ -49,6 +49,39 @@ export interface AddCartItemResponse {
   };
 }
 
+export interface CartItem {
+  cart_item_id: number | string;
+  variant_id: number | string;
+  product_id: number | string;
+  product_name: string;
+  product_slug: string;
+  brand_name: string | null;
+  sku: string;
+  color: string | null;
+  ram_gb: number | null;
+  storage_gb: number | null;
+  screen_size_in: number | null;
+  cpu: string | null;
+  gpu: string | null;
+  price: number;
+  compare_at_price: number | null;
+  quantity: number;
+  stock_quantity: number;
+  is_available: boolean;
+  image_url: string | null;
+  subtotal: number;
+}
+
+export interface CartItemsResponse {
+  success: boolean;
+  message: string;
+  data: {
+    items: CartItem[];
+    total_quantity: number;
+    total_amount: number;
+  };
+}
+
 export interface ProductDetailResponse {
   success: boolean;
   message: string;

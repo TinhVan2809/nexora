@@ -2,6 +2,7 @@ import type {
     AuthResponse,
     MeResponse,
     AddCartItemResponse,
+    CartItemsResponse,
     CreateProductInput,
     CreateProductResponse,
     CreateVariantInput,
@@ -80,7 +81,6 @@ export const authService = {
             headers: {
                 "Content-type": "application/json",
             },
-            credentials: "include",
         })
     },
 
@@ -101,10 +101,20 @@ export const authService = {
     },
 }
 
+// Cart api
 export const cartService = {
+    getItems: async () => {
+        return request<CartItemsResponse>(`${URL_BASE}/carts/items`, {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+        })
+    },
+
     addItem: async ({ variantId, quantity }: { variantId: number; quantity: number }) => {
         return request<AddCartItemResponse>(`${URL_BASE}/carts/items`, {
             method: "POST",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json",
             },
@@ -227,7 +237,6 @@ export const productService = {
     getDetail: async (id: number) => {
         return request<ProductDetailResponse>(`${URL_BASE}/products/${id}`, {
             method: "GET",
-            credentials: "include",
         })
     }
 }

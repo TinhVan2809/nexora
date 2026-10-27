@@ -10,6 +10,8 @@ import {
 } from "@remixicon/react";
 import Link from "next/link";
 import { useState, type FocusEvent, type KeyboardEvent } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useGetCartItems } from "@/hooks/useProduct";
 
 const navigationItems = [
   {
@@ -85,6 +87,9 @@ export function NavLink({
 }
 
 export default function Header() {
+  const { user, isAuthenticated } = useAuth();
+  const { data: cartData } = useGetCartItems(user?.id ?? null, isAuthenticated);
+  const cartCount = cartData?.data.total_quantity ?? 0;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const activeItem =
@@ -158,10 +163,15 @@ export default function Header() {
           </Link>
           <Link
             href="/cart"
-            aria-label="Giỏ hàng"
-            className="rounded-md p-1.5 hover:text-black sm:p-2"
+            aria-label={`Giỏ hàng${cartCount > 0 ? `, ${cartCount} sản phẩm` : ""}`}
+            className="relative rounded-md p-1.5 hover:text-black sm:p-2"
           >
             <RiShoppingBagLine size={20} />
+            {cartCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
           </Link>
           <button
             type="button"

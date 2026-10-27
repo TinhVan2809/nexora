@@ -2,6 +2,15 @@ import CartService from '../services/cartService.js';
 import { successResponse } from '../utils/responseUtils.js';
 
 class CartController {
+  static async getItems(req, res, next) {
+    try {
+      const cart = await CartService.getItems(req.user.id);
+      return successResponse(res, 200, 'Lấy danh sách sản phẩm trong giỏ hàng thành công', cart);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async addItem(req, res, next) {
     try {
       const item = await CartService.addItem(req.user.id, req.body.variant_id);
