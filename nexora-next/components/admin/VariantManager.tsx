@@ -164,7 +164,7 @@ export default function VariantManager({ product, onClose }: VariantManagerProps
                 {Object.entries(variant.specifications).map(([key, value]) => (
                   <div key={key} className="min-w-0 text-sm">
                     <dt className="font-medium text-slate-500">{key}</dt>
-                    <dd className="break-words text-slate-800">
+                    <dd className="wrap-break-word text-slate-800">
                       {typeof value === "string" || typeof value === "number"
                         ? String(value)
                         : JSON.stringify(value)}

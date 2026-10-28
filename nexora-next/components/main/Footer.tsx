@@ -6,12 +6,7 @@ export default function Footer() {
       <div className="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_1fr] gap-20 ">
         <div className="flex flex-col gap-3">
           <p className="text-2xl flex gap-1 font-semibold">
-            <span>N</span>
-            <span>E</span>
-            <span>X</span>
-            <span>O</span>
-            <span>R</span>
-            <span>A</span>
+            NEXORA
           </p>
           <p className="text-sm text-[#AAAAAA] max-w-60">
             Considered technology for a more capable everyday.
@@ -70,7 +65,7 @@ export default function Footer() {
           <span>Terms</span>
           <span>Accessibility</span>
         </nav>
-      <p>United States / USD</p>
+        <p>United States / USD</p>
       </div>
     </footer>
   );

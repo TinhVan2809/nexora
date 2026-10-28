@@ -45,9 +45,11 @@ export function useAddCartItem() {
 export function useGetCartItems(userId: number | string | null, enabled: boolean) {
     return useQuery<CartItemsResponse, Error>({
         queryKey: ["cart", userId, "items"],
-        queryFn: cartService.getItems,
+        queryFn: ({ signal }) => cartService.getItems(signal),
         enabled: enabled && userId !== null,
         staleTime: 30 * 1000,
+        retry: false,
+        refetchOnWindowFocus: false,
     });
 }
 

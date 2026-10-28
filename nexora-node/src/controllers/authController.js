@@ -114,9 +114,9 @@ class AuthController {
    *               không cần query DB thêm lần nữa.
    */
   static getCurrentUser(req, res) {
-    const { full_name, email, phone, role, email_verified_at } = req.user;
+    const { id, full_name, email, phone, role, email_verified_at } = req.user;
     return successResponse(res, 200, 'Lấy thông tin user thành công', {
-      user: { full_name, email, phone, role, email_verified_at }
+      user: { id, full_name, email, phone, role, email_verified_at }
     });
   }
 

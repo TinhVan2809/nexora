@@ -103,12 +103,23 @@ export const authService = {
 
 // Cart api
 export const cartService = {
-    getItems: async () => {
-        return request<CartItemsResponse>(`${URL_BASE}/carts/items`, {
-            method: "GET",
-            credentials: "include",
-            cache: "no-store",
-        })
+    getItems: async (signal?: AbortSignal) => {
+        const requestSignal = signal
+            ? AbortSignal.any([signal, AbortSignal.timeout(15_000)])
+            : AbortSignal.timeout(15_000);
+        try {
+            return await request<CartItemsResponse>(`${URL_BASE}/carts/items`, {
+                method: "GET",
+                credentials: "include",
+                signal: requestSignal,
+                cache: "no-store",
+            });
+        } catch (error) {
+            if (error instanceof DOMException && error.name === "TimeoutError") {
+                throw new Error("Yêu cầu tải giỏ hàng quá thời gian chờ.");
+            }
+            throw error;
+        }
     },
 
     addItem: async ({ variantId, quantity }: { variantId: number; quantity: number }) => {

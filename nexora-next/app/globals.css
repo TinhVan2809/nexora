@@ -9,12 +9,12 @@
 
 body {
   background: var(--background);
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
 }
 
 @theme {
-  --font-sans: "DM Sans", sans-serif;
-  --font-manrope: "Manrope";
+  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-manrope: var(--font-manrope-family), sans-serif;
 }
 
 button {

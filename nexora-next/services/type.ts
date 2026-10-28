@@ -239,9 +239,7 @@ export interface MeResponse {
       email: string;
       phone: string | null;
       role: "admin" | "customer";
-      status: string;
       email_verified_at: string | null;
-      created_at: string;
     };
   };
 }

@@ -115,11 +115,11 @@ export const createRateLimiter = ({
 
 /**
  * Limiter nghiêm ngặt cho login / register (chống brute force)
- * 10 request thất bại / 15 phút (skipSuccessfulRequests: true không đếm request thành công)
+ * 20 request thất bại / 15 phút (skipSuccessfulRequests: true không đếm request thành công)
  */
 export const authLimiter = createRateLimiter({
     name: 'auth',
-    limit: 10,
+    limit: 20,
     skipSuccessfulRequests: true,
     message: 'Bạn đã thực hiện quá nhiều thao tác. Vui lòng thử lại sau.',
 });

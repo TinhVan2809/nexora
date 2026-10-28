@@ -155,7 +155,7 @@ export default function Header() {
             <RiSearchLine size={20} />
           </button>
           <Link
-            href="/auth/login"
+            href={user ? "/profile" : "/auth/login"}
             aria-label="Tài khoản"
             className="rounded-md p-1.5 hover:text-black sm:p-2"
           >

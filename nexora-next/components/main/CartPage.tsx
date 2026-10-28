@@ -20,7 +20,7 @@ function getImageUrl(imageUrl: string) {
 
 export default function CartPage() {
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
-  const { data, isPending, isError, error } = useGetCartItems(
+  const { data, isLoading, isFetching, isError, error, refetch } = useGetCartItems(
     user?.id ?? null,
     isAuthenticated,
   );
@@ -39,21 +39,20 @@ export default function CartPage() {
     return (
       <section className="mx-auto flex min-h-[50vh] max-w-3xl flex-col items-center justify-center px-4 text-center">
         <RiShoppingBagLine size={48} className="text-slate-300" />
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">Giỏ hàng của bạn</h1>
         <p className="mt-2 text-sm text-slate-600">
-          Vui lòng đăng nhập để xem các sản phẩm trong giỏ hàng.
+          Please log in to view the items in your cart.
         </p>
         <Link
           href="/auth/login"
           className="mt-6 rounded-lg bg-[#101820] px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700"
         >
-          Đăng nhập
+          Login now
         </Link>
       </section>
     );
   }
 
-  if (isPending) {
+  if (isLoading) {
     return (
       <div className="mx-auto flex min-h-80 max-w-6xl items-center justify-center gap-2 px-4 text-slate-500">
         <RiLoader4Line className="animate-spin" size={22} />
@@ -72,9 +71,20 @@ export default function CartPage() {
       </div>
 
       {isError && (
-        <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
-          Không thể tải giỏ hàng: {error.message}
-        </p>
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>Không thể tải giỏ hàng: {error.message}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            className="shrink-0 rounded-lg border border-rose-200 px-4 py-2 font-semibold hover:bg-rose-100 disabled:opacity-50"
+          >
+            {isFetching ? "Đang thử lại..." : "Thử tải lại"}
+          </button>
+        </div>
       )}
 
       {!isError && cart?.items.length === 0 && (
@@ -149,11 +159,10 @@ export default function CartPage() {
                         </p>
                       )}
                       <p
-                        className={`mt-2 text-xs font-medium ${
-                          !item.is_available || item.stock_quantity < item.quantity
-                            ? "text-rose-600"
-                            : "text-emerald-700"
-                        }`}
+                        className={`mt-2 text-xs font-medium ${!item.is_available || item.stock_quantity < item.quantity
+                          ? "text-rose-600"
+                          : "text-emerald-700"
+                          }`}
                       >
                         {!item.is_available
                           ? "Sản phẩm hiện không còn kinh doanh"

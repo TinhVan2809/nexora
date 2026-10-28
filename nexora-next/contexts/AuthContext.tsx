@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const { data, isLoading, isFetching } = useQuery<MeResponse, Error>({
     queryKey: ["auth", "me"],
-    queryFn: authService.getMe,
+    queryFn: () => authService.getMe(),
     // Không throw lỗi nếu 401 (chưa đăng nhập) — coi như null
     retry: false,
     staleTime: 5 * 60 * 1000,  // Cache 5 phút
