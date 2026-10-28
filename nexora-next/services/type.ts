@@ -24,6 +24,7 @@ export interface ProductVariant {
   battery: string | null;
   connectivity: string | null;
   in_the_box: string | null;
+  specifications?: Record<string, unknown> | null;
   price: number;
   compare_at_price: number | null;
   stock_quantity: number;
@@ -98,7 +99,7 @@ export interface ProductDetailResponse {
       name: string;
       slug: string;
       description: string | null;
-      specifications: Record<string, unknown> | null;
+      specifications?: Record<string, unknown> | null;
       category_id: number;
       brand_id: number;
       branch: string;
@@ -170,6 +171,7 @@ export interface CreateVariantInput {
   battery: string | null;
   connectivity: string | null;
   in_the_box: string | null;
+  specifications?: Record<string, unknown> | null;
   image?: File | null;
 }
 
@@ -200,6 +202,7 @@ export interface UpdateVariantInput {
   battery: string | null;
   connectivity: string | null;
   in_the_box: string | null;
+  specifications?: Record<string, unknown> | null;
   image?: File | null;
 }
 

@@ -54,10 +54,19 @@ export default function DetailShell() {
             </div>
           </div>
         )}
-        {tabs === "specifications-panel" && <p>Specifications panel</p>}
+        {tabs === "specifications-panel" && <SpecificationsPanel />}
         {tabs === "shipping-panel" && <p>Shipping panel</p>}
         {tabs === "reviews-panel" && <p>Reviews panel</p>}
       </div>
     </section>
   );
 }
+
+export function SpecificationsPanel () {
+  return (
+    <div className="">
+      {/* Thông số kỹ thuật (specifications-panel) */}
+    </div>
+  )
+}
+ 

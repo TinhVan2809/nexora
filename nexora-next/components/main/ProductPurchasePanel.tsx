@@ -540,27 +540,6 @@ export default function ProductPurchasePanel({
             {selectedVariant && <VariantDetails variant={selectedVariant} />}
           </div>
         </section>
-
-        {product.specifications &&
-          Object.keys(product.specifications).length > 0 && (
-            <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-              <h2 className="text-xl font-bold text-slate-900">
-                Thông số kỹ thuật
-              </h2>
-              <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-                {Object.entries(product.specifications).map(([key, value]) => (
-                  <div key={key} className="border-b border-slate-100 pb-3">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                      {key.replaceAll("_", " ")}
-                    </dt>
-                    <dd className="mt-1 text-sm font-medium text-slate-800">
-                      {Array.isArray(value) ? value.join(", ") : String(value)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
       </div>
     </main>
   );

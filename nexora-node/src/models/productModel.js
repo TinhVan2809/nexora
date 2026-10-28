@@ -130,6 +130,30 @@ class ProductModel {
     }
   }
 
+  static async getRelatedProducts(productId, limit = 8) {
+    const productsQuery = `
+      SELECT
+        ${queryProductSelect}
+      ${queryProductBaseFrom}
+        AND products.category_id = (
+          SELECT related_to.category_id
+          FROM products AS related_to
+          WHERE related_to.id = ?
+            AND related_to.status <> 'archived'
+        )
+        AND products.id <> ?
+      ORDER BY products.id DESC
+      LIMIT ?
+    `;
+
+    const [rows] = await pool.query(productsQuery, [
+      productId,
+      productId,
+      limit,
+    ]);
+    return rows;
+  }
+
   /**
    * Lấy thông tin chi tiết sản phẩm theo ID
    * @param {number} productId

@@ -155,6 +155,17 @@ export const productService = {
         } as RequestInit & { next?: { revalidate?: number } })
     },
 
+    getRelatedProducts: async (productId: number, limit = 8) => {
+        const params = new URLSearchParams({ limit: String(limit) });
+        return request<ProductCollectionResponse>(
+            `${URL_BASE}/products/${productId}/related?${params}`,
+            {
+                method: "GET",
+                next: { revalidate: 60 },
+            } as RequestInit & { next?: { revalidate?: number } },
+        );
+    },
+
     getProductOptions: async () => {
         return request<ProductOptionsResponse>(`${URL_BASE}/products/options`, {
             method: "GET",

@@ -23,6 +23,12 @@ router.get('/', ProductController.getProducts);
 router.get('/new', ProductController.getNewProducts);
 router.get('/options', ProductController.getProductOptions);
 router.get(
+  '/:productId/related',
+  productIdValidation,
+  handleValidationErrors,
+  ProductController.getRelatedProducts
+);
+router.get(
   '/:productId',
   productIdValidation,
   handleValidationErrors,

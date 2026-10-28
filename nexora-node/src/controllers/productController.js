@@ -43,6 +43,31 @@ class ProductController {
     }
   }
 
+  static async getRelatedProducts(req, res, next) {
+    const limit = req.query.limit === undefined ? 8 : Number(req.query.limit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 24) {
+      return res.status(400).json({
+        success: false,
+        message: 'limit phải là số nguyên từ 1 đến 24'
+      });
+    }
+
+    try {
+      const products = await ProductService.getRelatedProducts(
+        Number(req.params.productId),
+        limit
+      );
+      return successResponse(
+        res,
+        200,
+        'Lấy danh sách sản phẩm liên quan thành công',
+        { products }
+      );
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   // Thêm sản phẩm
   static async addProduct(req, res, next) {
     try {

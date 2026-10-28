@@ -1,5 +1,6 @@
 import DetailShell from "@/components/main/DetailShell";
 import ProductPurchasePanel from "@/components/main/ProductPurchasePanel";
+import RelatedProducts from "@/components/main/RelatedProducts";
 import { productService } from "@/services/api";
 import type { ProductDetailResponse } from "@/services/type";
 import Link from "next/link";
@@ -50,6 +51,7 @@ export default async function Detail({
     <>
       <ProductPurchasePanel product={product} />
       <DetailShell />
+      <RelatedProducts productId={productId} />
     </>
   );
 }

@@ -27,6 +27,10 @@ class ProductService {
     return product;
   }
 
+  static async getRelatedProducts(productId, limit) {
+    return ProductModel.getRelatedProducts(productId, limit);
+  }
+
   static async addProduct(productData, user) {
     ProductService.requireAdmin(user);
     return ProductModel.addProduct(productData);
