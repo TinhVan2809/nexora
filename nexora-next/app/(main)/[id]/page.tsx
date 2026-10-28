@@ -1,3 +1,4 @@
+import DetailShell from "@/components/main/DetailShell";
 import ProductPurchasePanel from "@/components/main/ProductPurchasePanel";
 import { productService } from "@/services/api";
 import type { ProductDetailResponse } from "@/services/type";
@@ -45,5 +46,10 @@ export default async function Detail({
     notFound();
   }
 
-  return <ProductPurchasePanel product={product} />;
+  return (
+    <>
+      <ProductPurchasePanel product={product} />
+      <DetailShell />
+    </>
+  );
 }

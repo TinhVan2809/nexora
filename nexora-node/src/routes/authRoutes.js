@@ -30,7 +30,7 @@ router.post(
  */
 router.post(
   '/login',
-  authLimiter,
+  // authLimiter,
   loginValidation,
   handleValidationErrors,
   AuthController.login

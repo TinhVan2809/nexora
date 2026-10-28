@@ -17,7 +17,14 @@ const initialForm = {
   screen_size_in: "",
   cpu: "",
   gpu: "",
-  specifications: "",
+  camera: "",
+  operating_system: "",
+  dimensions: "",
+  warranty: "",
+  processor: "",
+  battery: "",
+  connectivity: "",
+  in_the_box: "",
 };
 
 const inputClassName =
@@ -25,15 +32,6 @@ const inputClassName =
 
 function optionalNumber(value: string) {
   return value.trim() === "" ? null : Number(value);
-}
-
-function parseSpecifications(value: string): Record<string, unknown> | null {
-  if (!value.trim()) return null;
-  const parsed: unknown = JSON.parse(value);
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error("Thông số bổ sung phải là một JSON object.");
-  }
-  return parsed as Record<string, unknown>;
 }
 
 interface AddVariantProps {
@@ -45,7 +43,6 @@ interface AddVariantProps {
 export default function AddVariant({ productId, productName, onClose }: AddVariantProps) {
   const [form, setForm] = useState(initialForm);
   const [image, setImage] = useState<File | null>(null);
-  const [specificationsError, setSpecificationsError] = useState("");
   const previewUrl = useMemo(
     () => (image ? URL.createObjectURL(image) : null),
     [image],
@@ -64,16 +61,6 @@ export default function AddVariant({ productId, productName, onClose }: AddVaria
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    let specifications: Record<string, unknown> | null;
-    try {
-      specifications = parseSpecifications(form.specifications);
-      setSpecificationsError("");
-    } catch (error) {
-      setSpecificationsError(
-        error instanceof Error ? error.message : "JSON thông số không hợp lệ.",
-      );
-      return;
-    }
 
     const input: CreateVariantInput = {
       sku: form.sku.trim(),
@@ -86,7 +73,14 @@ export default function AddVariant({ productId, productName, onClose }: AddVaria
       screen_size_in: optionalNumber(form.screen_size_in),
       cpu: form.cpu.trim() || null,
       gpu: form.gpu.trim() || null,
-      specifications,
+      camera: form.camera.trim() || null,
+      operating_system: form.operating_system.trim() || null,
+      dimensions: form.dimensions.trim() || null,
+      warranty: form.warranty.trim() || null,
+      processor: form.processor.trim() || null,
+      battery: form.battery.trim() || null,
+      connectivity: form.connectivity.trim() || null,
+      in_the_box: form.in_the_box.trim() || null,
       image: image || null,
     };
 
@@ -220,18 +214,85 @@ export default function AddVariant({ productId, productName, onClose }: AddVaria
                 className={inputClassName}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700 sm:col-span-2 xl:col-span-4">
-              Thông số bổ sung (JSON)
-              <textarea
-                rows={7}
-                value={form.specifications}
-                onChange={(event) => setField("specifications", event.target.value)}
+            <label className="text-sm font-medium text-slate-700">
+              Camera
+              <input
+                maxLength={50}
+                value={form.camera}
+                onChange={(event) => setField("camera", event.target.value)}
                 className={inputClassName}
-                placeholder={'{\n  "Model": "iPhone 17 Pro",\n  "Display": "6.3-inch OLED",\n  "Camera": "48 MP",\n  "Battery": "All-day battery",\n  "Operating system": "iOS",\n  "Connectivity": "5G, Wi-Fi 7",\n  "Dimensions": "149.6 x 71.5 x 8.25 mm",\n  "In the box": "Phone, cable",\n  "Warranty": "12 months"\n}'}
+                placeholder="48 MP"
               />
-              <span className="mt-1 block text-xs font-normal text-slate-500">
-                Dùng cho thông số theo từng dòng sản phẩm; RAM, bộ nhớ, CPU/GPU và màn hình có trường riêng.
-              </span>
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Hệ điều hành
+              <input
+                maxLength={50}
+                value={form.operating_system}
+                onChange={(event) => setField("operating_system", event.target.value)}
+                className={inputClassName}
+                placeholder="iOS"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Kích thước
+              <input
+                maxLength={50}
+                value={form.dimensions}
+                onChange={(event) => setField("dimensions", event.target.value)}
+                className={inputClassName}
+                placeholder="149.6 x 71.5 x 8.25 mm"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Bảo hành
+              <input
+                maxLength={50}
+                value={form.warranty}
+                onChange={(event) => setField("warranty", event.target.value)}
+                className={inputClassName}
+                placeholder="12 tháng"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Bộ xử lý
+              <input
+                maxLength={50}
+                value={form.processor}
+                onChange={(event) => setField("processor", event.target.value)}
+                className={inputClassName}
+                placeholder="Apple A18"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Pin
+              <input
+                maxLength={50}
+                value={form.battery}
+                onChange={(event) => setField("battery", event.target.value)}
+                className={inputClassName}
+                placeholder="All-day battery"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Kết nối
+              <input
+                maxLength={50}
+                value={form.connectivity}
+                onChange={(event) => setField("connectivity", event.target.value)}
+                className={inputClassName}
+                placeholder="5G, Wi-Fi 7"
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+              Phụ kiện trong hộp
+              <input
+                maxLength={50}
+                value={form.in_the_box}
+                onChange={(event) => setField("in_the_box", event.target.value)}
+                className={inputClassName}
+                placeholder="Phone, cable, adapter"
+              />
             </label>
           </div>
 
@@ -276,11 +337,6 @@ export default function AddVariant({ productId, productName, onClose }: AddVaria
           </div>
         </div>
 
-        {specificationsError && (
-          <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-            {specificationsError}
-          </p>
-        )}
         {createVariant.isError && (
           <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
             Không thể thêm biến thể: {createVariant.error.message}

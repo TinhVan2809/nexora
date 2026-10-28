@@ -16,7 +16,14 @@ export interface ProductVariant {
   screen_size_in: number | null;
   cpu: string | null;
   gpu: string | null;
-  specifications: Record<string, unknown> | null;
+  camera: string | null;
+  operating_system: string | null;
+  dimensions: string | null;
+  warranty: string | null;
+  processor: string | null;
+  battery: string | null;
+  connectivity: string | null;
+  in_the_box: string | null;
   price: number;
   compare_at_price: number | null;
   stock_quantity: number;
@@ -155,7 +162,14 @@ export interface CreateVariantInput {
   screen_size_in: number | null;
   cpu: string | null;
   gpu: string | null;
-  specifications: Record<string, unknown> | null;
+  camera: string | null;
+  operating_system: string | null;
+  dimensions: string | null;
+  warranty: string | null;
+  processor: string | null;
+  battery: string | null;
+  connectivity: string | null;
+  in_the_box: string | null;
   image?: File | null;
 }
 
@@ -178,7 +192,14 @@ export interface UpdateVariantInput {
   screen_size_in: number | null;
   cpu: string | null;
   gpu: string | null;
-  specifications: Record<string, unknown> | null;
+  camera: string | null;
+  operating_system: string | null;
+  dimensions: string | null;
+  warranty: string | null;
+  processor: string | null;
+  battery: string | null;
+  connectivity: string | null;
+  in_the_box: string | null;
   image?: File | null;
 }
 

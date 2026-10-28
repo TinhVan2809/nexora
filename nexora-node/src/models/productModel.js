@@ -191,7 +191,14 @@ class ProductModel {
         product_variants.screen_size_in,
         product_variants.cpu,
         product_variants.gpu,
-        product_variants.specifications,
+        product_variants.camera,
+        product_variants.operating_system,
+        product_variants.dimensions,
+        product_variants.warranty,
+        product_variants.processor,
+        product_variants.battery,
+        product_variants.connectivity,
+        product_variants.in_the_box,
         product_variants.price,
         product_variants.compare_at_price,
         product_variants.stock_quantity,
@@ -237,7 +244,14 @@ class ProductModel {
             : Number(variant.screen_size_in),
         cpu: variant.cpu,
         gpu: variant.gpu,
-        specifications: parseJsonObject(variant.specifications),
+        camera: variant.camera,
+        operating_system: variant.operating_system,
+        dimensions: variant.dimensions,
+        warranty: variant.warranty,
+        processor: variant.processor,
+        battery: variant.battery,
+        connectivity: variant.connectivity,
+        in_the_box: variant.in_the_box,
         price: Number(variant.price),
         compare_at_price:
           variant.compare_at_price === null
@@ -349,7 +363,14 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
-      specifications = null,
+      camera = null,
+      operating_system = null,
+      dimensions = null,
+      warranty = null,
+      processor = null,
+      battery = null,
+      connectivity = null,
+      in_the_box = null,
       compare_at_price = null,
       stock_quantity = 0,
     } = variant;
@@ -386,8 +407,6 @@ class ProductModel {
     const normalizedImageUrl = image_url
       ? `/${image_url.replace(/^\/+/, "")}`
       : null;
-    const normalizedSpecifications =
-      normalizeVariantSpecifications(specifications);
 
     const connection = await pool.getConnection();
     try {
@@ -403,8 +422,8 @@ class ProductModel {
       const [variantResult] = await connection.execute(
         `INSERT INTO product_variants
          (product_id, sku, color, ram_gb, storage_gb, screen_size_in,
-          cpu, gpu, specifications, price, compare_at_price, stock_quantity)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          cpu, gpu, camera, operating_system, dimensions, warranty, processor, battery, connectivity, in_the_box, price, compare_at_price, stock_quantity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           productId,
           sku,
@@ -414,9 +433,14 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
-          normalizedSpecifications === null
-            ? null
-            : JSON.stringify(normalizedSpecifications),
+          camera,
+          operating_system,
+          dimensions,
+          warranty,
+          processor,
+          battery,
+          connectivity,
+          in_the_box,
           price,
           compare_at_price,
           stock_quantity,
@@ -475,7 +499,14 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
-      specifications = null,
+      camera = null,
+      operating_system = null,
+      dimensions = null,
+      warranty = null,
+      processor = null,
+      battery = null,
+      connectivity = null,
+      in_the_box = null,
       price,
       compare_at_price = null,
       stock_quantity = 0,
@@ -488,8 +519,6 @@ class ProductModel {
     }
 
     const normalizedImageUrl = `/${image_url.replace(/^\/+/, "")}`;
-    const normalizedSpecifications =
-      normalizeVariantSpecifications(specifications);
     const connection = await pool.getConnection();
 
     try {
@@ -525,7 +554,7 @@ class ProductModel {
       await connection.query(
         `UPDATE product_variants
                  SET sku = ?, color = ?, ram_gb = ?, storage_gb = ?, screen_size_in = ?,
-                     cpu = ?, gpu = ?, specifications = ?, price = ?, compare_at_price = ?, stock_quantity = ?
+                     cpu = ?, gpu = ?, camera = ?, operating_system = ?, dimensions = ?, warranty = ?, processor = ?, battery = ?, connectivity = ?, in_the_box = ?, price = ?, compare_at_price = ?, stock_quantity = ?
                  WHERE id = ? AND product_id = ?`,
         [
           sku,
@@ -535,9 +564,14 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
-          normalizedSpecifications === null
-            ? null
-            : JSON.stringify(normalizedSpecifications),
+          camera,
+          operating_system,
+          dimensions,
+          warranty,
+          processor,
+          battery,
+          connectivity,
+          in_the_box,
           price,
           compare_at_price,
           stock_quantity,
@@ -600,7 +634,14 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
-      specifications = null,
+      camera = null,
+      operating_system = null,
+      dimensions = null,
+      warranty = null,
+      processor = null,
+      battery = null,
+      connectivity = null,
+      in_the_box = null,
       price,
       compare_at_price = null,
       stock_quantity = 0,
@@ -637,8 +678,6 @@ class ProductModel {
       image_url && image_url !== undefined
         ? `/${image_url.replace(/^\/+/, "")}`
         : null;
-    const normalizedSpecifications =
-      normalizeVariantSpecifications(specifications);
 
     const connection = await pool.getConnection();
     try {
@@ -659,8 +698,8 @@ class ProductModel {
       const [variantResult] = await connection.execute(
         `INSERT INTO product_variants
          (product_id, sku, color, ram_gb, storage_gb, screen_size_in,
-          cpu, gpu, specifications, price, compare_at_price, stock_quantity)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          cpu, gpu, camera, operating_system, dimensions, warranty, processor, battery, connectivity, in_the_box, price, compare_at_price, stock_quantity)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           productId,
           sku.trim(),
@@ -670,9 +709,14 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
-          normalizedSpecifications === null
-            ? null
-            : JSON.stringify(normalizedSpecifications),
+          camera,
+          operating_system,
+          dimensions,
+          warranty,
+          processor,
+          battery,
+          connectivity,
+          in_the_box,
           priceNum,
           compare_at_price,
           stock_quantity,
@@ -784,7 +828,14 @@ class ProductModel {
       screen_size_in = null,
       cpu = null,
       gpu = null,
-      specifications = null,
+      camera = null,
+      operating_system = null,
+      dimensions = null,
+      warranty = null,
+      processor = null,
+      battery = null,
+      connectivity = null,
+      in_the_box = null,
       price,
       compare_at_price = null,
       stock_quantity = 0,
@@ -812,8 +863,6 @@ class ProductModel {
       image_url && image_url !== undefined && image_url !== ""
         ? `/${image_url.replace(/^\/+/, "")}`
         : null;
-    const normalizedSpecifications =
-      normalizeVariantSpecifications(specifications);
 
     const connection = await pool.getConnection();
     try {
@@ -845,7 +894,7 @@ class ProductModel {
       await connection.query(
         `UPDATE product_variants
          SET sku = ?, color = ?, ram_gb = ?, storage_gb = ?, screen_size_in = ?,
-             cpu = ?, gpu = ?, specifications = ?, price = ?, compare_at_price = ?, stock_quantity = ?
+             cpu = ?, gpu = ?, camera = ?, operating_system = ?, dimensions = ?, warranty = ?, processor = ?, battery = ?, connectivity = ?, in_the_box = ?, price = ?, compare_at_price = ?, stock_quantity = ?
          WHERE id = ? AND product_id = ?`,
         [
           sku.trim(),
@@ -855,9 +904,14 @@ class ProductModel {
           screen_size_in,
           cpu,
           gpu,
-          normalizedSpecifications === null
-            ? null
-            : JSON.stringify(normalizedSpecifications),
+          camera,
+          operating_system,
+          dimensions,
+          warranty,
+          processor,
+          battery,
+          connectivity,
+          in_the_box,
           priceNum,
           compare_at_price,
           stock_quantity,

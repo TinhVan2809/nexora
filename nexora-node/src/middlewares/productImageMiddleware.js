@@ -57,20 +57,6 @@ function parseVariant(req) {
   }
 }
 
-function parseSpecifications(req) {
-  if (typeof req.body.specifications !== 'string') {
-    return;
-  }
-
-  try {
-    req.body.specifications = JSON.parse(req.body.specifications);
-  } catch {
-    const error = new Error('Thông số kỹ thuật biến thể phải là JSON hợp lệ');
-    error.statusCode = 400;
-    throw error;
-  }
-}
-
 function receiveProductImageWithOptions(required) {
   return function receiveProductImageMiddleware(req, res, next) {
     multipartParser(req, res, async error => {
@@ -90,7 +76,6 @@ function receiveProductImageWithOptions(required) {
 
       try {
         parseVariant(req);
-        parseSpecifications(req);
         if (!req.file) {
           return next();
         }

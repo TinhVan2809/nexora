@@ -190,14 +190,6 @@ export const addVariantValidation = [
     .isString()
     .isLength({ max: 120 })
     .withMessage('GPU tối đa 120 ký tự'),
-  body('specifications')
-    .optional({ values: 'null' })
-    .custom(value =>
-      value !== null &&
-      typeof value === 'object' &&
-      !Array.isArray(value)
-    )
-    .withMessage('Thông số kỹ thuật phải là một JSON object'),
   body('image_url')
     .optional({ values: 'null' })
     .custom((value) => {

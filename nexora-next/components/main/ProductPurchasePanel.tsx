@@ -215,7 +215,7 @@ export default function ProductPurchasePanel({
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500">
           <Link href="/" className="transition hover:text-slate-900">
-            Cửa hàng
+            Nexora
           </Link>
           <span className="mx-2">/</span>
           <span className="text-slate-800">{product.name}</span>
