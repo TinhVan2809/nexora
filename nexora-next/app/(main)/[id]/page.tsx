@@ -50,7 +50,7 @@ export default async function Detail({
   return (
     <>
       <ProductPurchasePanel product={product} />
-      <DetailShell />
+      <DetailShell product={product}/>
       <RelatedProducts productId={productId} />
     </>
   );

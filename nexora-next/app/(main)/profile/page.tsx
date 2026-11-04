@@ -1,7 +1,12 @@
+"use client";   
+
+import { useAuth } from "@/contexts/AuthContext"
 export default function Profile () {
+    const {user} = useAuth();
+    console.log(user);  
     return (
         <div className="">
-            <span>Profile</span>
+            <span>{user?.email}</span>
         </div>
     )
 }
