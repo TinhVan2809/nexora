@@ -3,8 +3,11 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { testConnection } from './config/database.js';
+import { createSocketServer } from './socket/socketServer.js';
+import { startOrderOutboxPublisher } from './services/orderOutboxService.js';
 import routes from './routes/index.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorMiddleware.js';
 
@@ -12,11 +15,13 @@ import { notFoundHandler, errorHandler } from './middlewares/errorMiddleware.js'
 dotenv.config();
 
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 5000;
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
   .split(',')
   .map(origin => origin.trim())
   .filter(Boolean);
+const io = createSocketServer(httpServer, allowedOrigins);
 
 // Middleware
 app.use(helmet());
@@ -75,11 +80,12 @@ const startServer = async () => {
     }
 
     // Start server
-    app.listen(PORT, () => {
+    httpServer.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
       console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log(`API URL: http://localhost:${PORT}`);
     });
+    startOrderOutboxPublisher(io);
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
@@ -89,12 +95,12 @@ const startServer = async () => {
 // Graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM signal received: closing HTTP server');
-  process.exit(0);
+  io.close(() => process.exit(0));
 });
 
 process.on('SIGINT', () => {
   console.log('SIGINT signal received: closing HTTP server');
-  process.exit(0);
+  io.close(() => process.exit(0));
 });
 
 // Start the server

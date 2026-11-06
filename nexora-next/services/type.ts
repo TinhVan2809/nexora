@@ -90,6 +90,92 @@ export interface CartItemsResponse {
   };
 }
 
+export interface CheckoutAddress {
+  id: number;
+  recipient_name: string;
+  phone: string;
+  province: string;
+  district: string;
+  ward: string;
+  address_line: string;
+  is_default: boolean;
+}
+
+export interface ShippingMethod {
+  id: number;
+  code: string;
+  name: string;
+  fee: string;
+}
+
+export interface CheckoutOptionsResponse {
+  success: boolean;
+  message: string;
+  data: {
+    addresses: CheckoutAddress[];
+    shippingMethods: ShippingMethod[];
+  };
+}
+
+export interface CreateOrderInput {
+  cartSnapshot: Array<{
+    variantId: number;
+    quantity: number;
+    unitPrice: string;
+  }>;
+  addressId?: number;
+  newAddress?: {
+    recipientName: string;
+    phone: string;
+    province: string;
+    district: string;
+    ward: string;
+    addressLine: string;
+  };
+  shippingMethodId: number;
+  paymentMethod: "cod" | "bank_transfer";
+  couponCode?: string;
+  note?: string;
+}
+
+export interface OrderRecord {
+  id: number;
+  order_code: string;
+  status: string;
+  subtotal: string;
+  discount_amount: string;
+  shipping_fee: string;
+  tax_amount: string;
+  total_amount: string;
+  shipping_method_name: string;
+  recipient_name: string;
+  recipient_phone: string;
+  shipping_address: {
+    province: string;
+    district: string;
+    ward: string;
+    address_line: string;
+  };
+  payment: {
+    method: string;
+    status: string;
+    amount: string;
+  } | null;
+  items: Array<{
+    product_name: string;
+    sku: string;
+    unit_price: string;
+    quantity: number;
+    line_total: string;
+  }>;
+}
+
+export interface OrderResponse {
+  success: boolean;
+  message: string;
+  data: { order: OrderRecord };
+}
+
 export interface ProductDetailResponse {
   success: boolean;
   message: string;

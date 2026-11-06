@@ -36,7 +36,10 @@ export const errorHandler = (err, req, res, next) => {
 
   // Lỗi mặc định
   const statusCode = err.statusCode || 500;
-  const message = err.message || 'Internal Server Error';
-  
-  return errorResponse(res, statusCode, message);
+  const message = statusCode >= 500
+    ? 'Internal Server Error'
+    : err.message || 'Request failed';
+  const errors = err.publicCode ? { code: err.publicCode } : null;
+
+  return errorResponse(res, statusCode, message, errors);
 };

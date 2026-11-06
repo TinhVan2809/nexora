@@ -3,6 +3,9 @@ import type {
     MeResponse,
     AddCartItemResponse,
     CartItemsResponse,
+    CheckoutOptionsResponse,
+    CreateOrderInput,
+    OrderResponse,
     CreateProductInput,
     CreateProductResponse,
     CreateVariantInput,
@@ -132,6 +135,38 @@ export const cartService = {
             body: JSON.stringify({ variant_id: variantId, quantity }),
         })
     }
+}
+
+export const orderService = {
+    getCheckoutOptions: (signal?: AbortSignal) =>
+        request<CheckoutOptionsResponse>(`${URL_BASE}/orders/checkout-options`, {
+            method: "GET",
+            signal,
+            cache: "no-store",
+        }),
+
+    create: (input: CreateOrderInput, idempotencyKey: string) =>
+        request<OrderResponse>(`${URL_BASE}/orders`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Idempotency-Key": idempotencyKey,
+            },
+            body: JSON.stringify(input),
+        }),
+
+    getById: (orderId: number, signal?: AbortSignal) =>
+        request<OrderResponse>(`${URL_BASE}/orders/${orderId}`, {
+            method: "GET",
+            signal,
+            cache: "no-store",
+        }),
+
+    getByIdempotencyKey: (key: string) =>
+        request<OrderResponse>(`${URL_BASE}/orders/idempotency/${encodeURIComponent(key)}`, {
+            method: "GET",
+            cache: "no-store",
+        }),
 }
 
 // Product api

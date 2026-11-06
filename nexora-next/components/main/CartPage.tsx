@@ -204,6 +204,12 @@ export default function CartPage() {
             <p className="mt-3 text-xs leading-5 text-slate-500">
               Phí giao hàng và ưu đãi sẽ được áp dụng khi thanh toán.
             </p>
+            <Link
+              href="/checkout"
+              className="mt-5 block rounded-lg bg-[#101820] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-slate-700"
+            >
+              Tiến hành thanh toán
+            </Link>
           </aside>
         </div>
       )}
