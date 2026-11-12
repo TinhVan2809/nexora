@@ -57,6 +57,16 @@ export interface AddCartItemResponse {
   };
 }
 
+export interface RemoveCartItemResponse {
+  success: boolean;
+  message: string;
+  data: {
+    item: {
+      variant_id: number | string;
+    };
+  };
+}
+
 export interface CartItem {
   cart_item_id: number | string;
   variant_id: number | string;

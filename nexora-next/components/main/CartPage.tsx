@@ -1,9 +1,14 @@
 "use client";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useGetCartItems } from "@/hooks/useProduct";
+import { useGetCartItems, useRemoveCartItem } from "@/hooks/useProduct";
 import { IMAGE_BASE_URL } from "@/services/api";
-import { RiImageLine, RiLoader4Line, RiShoppingBagLine } from "@remixicon/react";
+import {
+  RiDeleteBinLine,
+  RiImageLine,
+  RiLoader4Line,
+  RiShoppingBagLine,
+} from "@remixicon/react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -24,6 +29,7 @@ export default function CartPage() {
     user?.id ?? null,
     isAuthenticated,
   );
+  const removeCartItem = useRemoveCartItem();
   const cart = data?.data;
 
   if (isAuthLoading) {
@@ -108,7 +114,15 @@ export default function CartPage() {
       {!isError && cart && cart.items.length > 0 && (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-4">
+            {removeCartItem.isError && (
+              <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+                Không thể xóa sản phẩm: {removeCartItem.error.message}
+              </p>
+            )}
             {cart.items.map((item) => {
+              const isRemoving =
+                removeCartItem.isPending &&
+                String(removeCartItem.variables) === String(item.variant_id);
               const details = [
                 item.color,
                 item.ram_gb !== null ? `${item.ram_gb} GB RAM` : null,
@@ -182,6 +196,22 @@ export default function CartPage() {
                       <p className="mt-2 text-sm font-semibold text-slate-700">
                         Thành tiền: {currencyFormatter.format(item.subtotal)}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeCartItem.mutate(Number(item.variant_id));
+                        }}
+                        disabled={isRemoving}
+                        aria-label={`Xóa ${item.product_name} khỏi giỏ hàng`}
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:text-rose-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isRemoving ? (
+                          <RiLoader4Line className="animate-spin" size={16} />
+                        ) : (
+                          <RiDeleteBinLine size={16} />
+                        )}
+                        {isRemoving ? "Đang xóa..." : "Xóa khỏi giỏ hàng"}
+                      </button>
                     </div>
                   </div>
                 </article>

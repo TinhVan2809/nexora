@@ -3,6 +3,7 @@ import { cartService, productService } from "@/services/api";
 import type {
     AddCartItemResponse,
     CartItemsResponse,
+    RemoveCartItemResponse,
     CreateProductInput,
     CreateProductResponse,
     CreateVariantInput,
@@ -36,6 +37,17 @@ export function useAddCartItem() {
 
     return useMutation<AddCartItemResponse, Error, { variantId: number; quantity: number }>({
         mutationFn: cartService.addItem,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["cart"] });
+        },
+    });
+}
+
+export function useRemoveCartItem() {
+    const queryClient = useQueryClient();
+
+    return useMutation<RemoveCartItemResponse, Error, number>({
+        mutationFn: cartService.removeItem,
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["cart"] });
         },

@@ -3,6 +3,7 @@ import type {
     MeResponse,
     AddCartItemResponse,
     CartItemsResponse,
+    RemoveCartItemResponse,
     CheckoutOptionsResponse,
     CreateOrderInput,
     OrderResponse,
@@ -134,7 +135,13 @@ export const cartService = {
             },
             body: JSON.stringify({ variant_id: variantId, quantity }),
         })
-    }
+    },
+
+    removeItem: async (variantId: number) => {
+        return request<RemoveCartItemResponse>(`${URL_BASE}/carts/items/${variantId}`, {
+            method: "DELETE",
+        });
+    },
 }
 
 export const orderService = {
