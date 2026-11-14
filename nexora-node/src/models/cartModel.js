@@ -18,6 +18,7 @@ class CartModel {
          product_variants.compare_at_price,
          product_variants.stock_quantity,
          product_variants.is_active,
+         products.status AS product_status,
          products.id AS product_id,
          products.name AS product_name,
          products.slug AS product_slug,
@@ -73,7 +74,8 @@ class CartModel {
           row.compare_at_price === null ? null : Number(row.compare_at_price),
         quantity,
         stock_quantity: Number(row.stock_quantity),
-        is_available: Boolean(row.is_active),
+        is_available:
+          Boolean(row.is_active) && row.product_status !== 'archived',
         image_url: row.image_url,
         subtotal: price * quantity
       };

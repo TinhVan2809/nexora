@@ -7,6 +7,10 @@ import type {
     CheckoutOptionsResponse,
     CreateOrderInput,
     OrderResponse,
+    OrderRecoveryResponse,
+    AdminOrdersResponse,
+    AdminOrderDetailResponse,
+    OrderStatus,
     CreateProductInput,
     CreateProductResponse,
     CreateVariantInput,
@@ -145,6 +149,44 @@ export const cartService = {
 }
 
 export const orderService = {
+    getAdminOrders: ({
+        status,
+        page = 1,
+        limit = 20,
+        signal,
+    }: {
+        status?: OrderStatus;
+        page?: number;
+        limit?: number;
+        signal?: AbortSignal;
+    }) => {
+        const params = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+        });
+        if (status) params.set("status", status);
+
+        return request<AdminOrdersResponse>(`${URL_BASE}/orders/admin?${params}`, {
+            method: "GET",
+            signal,
+            cache: "no-store",
+        });
+    },
+
+    getAdminOrder: (orderId: number, signal?: AbortSignal) =>
+        request<AdminOrderDetailResponse>(`${URL_BASE}/orders/admin/${orderId}`, {
+            method: "GET",
+            signal,
+            cache: "no-store",
+        }),
+
+    updateStatus: (orderId: number, status: OrderStatus, note?: string) =>
+        request<AdminOrderDetailResponse>(`${URL_BASE}/orders/${orderId}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status, note }),
+        }),
+
     getCheckoutOptions: (signal?: AbortSignal) =>
         request<CheckoutOptionsResponse>(`${URL_BASE}/orders/checkout-options`, {
             method: "GET",
@@ -170,7 +212,7 @@ export const orderService = {
         }),
 
     getByIdempotencyKey: (key: string) =>
-        request<OrderResponse>(`${URL_BASE}/orders/idempotency/${encodeURIComponent(key)}`, {
+        request<OrderRecoveryResponse>(`${URL_BASE}/orders/idempotency/${encodeURIComponent(key)}`, {
             method: "GET",
             cache: "no-store",
         }),

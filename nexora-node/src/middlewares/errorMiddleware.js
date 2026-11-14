@@ -11,8 +11,6 @@ export const notFoundHandler = (req, res, next) => {
  * Centralized Error Handler - Xử lý tất cả lỗi trong application
  */
 export const errorHandler = (err, req, res, next) => {
-  console.error('Error:', err);
-
   // Xử lý các loại lỗi cụ thể
   if (err.name === 'ValidationError') {
     return errorResponse(res, 400, err.message || 'Validation Error', err.errors);
@@ -36,6 +34,9 @@ export const errorHandler = (err, req, res, next) => {
 
   // Lỗi mặc định
   const statusCode = err.statusCode || 500;
+  if (statusCode >= 500) {
+    console.error('Error:', err);
+  }
   const message = statusCode >= 500
     ? 'Internal Server Error'
     : err.message || 'Request failed';

@@ -145,8 +145,12 @@ export default function CheckoutPage() {
     } catch {
       try {
         const recovered = await orderService.getByIdempotencyKey(idempotencyKey);
-        sessionStorage.removeItem("nexora-checkout-attempt");
-        router.replace(`/orders/${recovered.data.order.id}/confirmation`);
+        if (recovered.data.order) {
+          sessionStorage.removeItem("nexora-checkout-attempt");
+          router.replace(`/orders/${recovered.data.order.id}/confirmation`);
+        } else {
+          await cartQuery.refetch();
+        }
       } catch {
         await cartQuery.refetch();
       }

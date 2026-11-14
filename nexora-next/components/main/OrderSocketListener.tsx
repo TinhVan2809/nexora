@@ -6,7 +6,7 @@ import { io } from "socket.io-client";
 import { useAuth } from "@/contexts/AuthContext";
 
 export function OrderSocketListener() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -20,21 +20,33 @@ export function OrderSocketListener() {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["order"] });
     };
+    const handleNewOrder = (order: { orderId?: number; orderCode?: string }) => {
+      refreshOrders();
+      if (user?.role === "admin") {
+        window.dispatchEvent(
+          new CustomEvent("nexora:admin-order-created", { detail: order }),
+        );
+      }
+    };
+    const handleConnectionError = (error: Error) => {
+      console.error("Order notification connection failed:", error.message);
+    };
 
-    socket.on("order.created", refreshOrders);
+    socket.on("connect", refreshOrders);
+    socket.on("order.created", handleNewOrder);
     socket.on("order.status_changed", refreshOrders);
     socket.on("order.payment_updated", refreshOrders);
-    socket.on("connect_error", (error) => {
-      console.error("Order notification connection failed:", error.message);
-    });
+    socket.on("connect_error", handleConnectionError);
 
     return () => {
-      socket.off("order.created", refreshOrders);
+      socket.off("order.created", handleNewOrder);
+      socket.off("connect", refreshOrders);
       socket.off("order.status_changed", refreshOrders);
       socket.off("order.payment_updated", refreshOrders);
+      socket.off("connect_error", handleConnectionError);
       socket.disconnect();
     };
-  }, [isAuthenticated, queryClient]);
+  }, [isAuthenticated, queryClient, user?.role]);
 
   return null;
 }

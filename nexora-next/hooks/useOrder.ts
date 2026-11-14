@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { orderService } from "@/services/api";
-import type { CreateOrderInput, OrderResponse } from "@/services/type";
+import type {
+  CreateOrderInput,
+  OrderStatus,
+  OrderRecoveryResponse,
+  OrderResponse,
+} from "@/services/type";
 
 export function useCheckoutOptions(enabled: boolean) {
   return useQuery({
@@ -45,11 +50,54 @@ export function useOrder(orderId: number, enabled: boolean) {
 export function useOrderRecovery(idempotencyKey: string | null) {
   return useQuery({
     queryKey: ["order-recovery", idempotencyKey],
-    queryFn: () => {
+    queryFn: (): Promise<OrderRecoveryResponse> => {
       if (!idempotencyKey) throw new Error("Missing idempotency key");
       return orderService.getByIdempotencyKey(idempotencyKey);
     },
     enabled: Boolean(idempotencyKey),
     retry: false,
+  });
+}
+
+export function useAdminOrders(status: OrderStatus | undefined, page: number) {
+  return useQuery({
+    queryKey: ["orders", "admin", status ?? "all", page],
+    queryFn: ({ signal }) =>
+      orderService.getAdminOrders({ status, page, limit: 20, signal }),
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function useAdminOrder(orderId: number) {
+  return useQuery({
+    queryKey: ["orders", "admin", orderId],
+    queryFn: ({ signal }) => orderService.getAdminOrder(orderId, signal),
+    enabled: Number.isSafeInteger(orderId) && orderId > 0,
+    staleTime: 15_000,
+  });
+}
+
+export function useUpdateAdminOrderStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      orderId,
+      status,
+      note,
+    }: {
+      orderId: number;
+      status: OrderStatus;
+      note?: string;
+    }) => orderService.updateStatus(orderId, status, note),
+    onSuccess: async (_result, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["orders"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["orders", "admin", variables.orderId],
+        }),
+      ]);
+    },
   });
 }

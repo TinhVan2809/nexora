@@ -2,6 +2,28 @@ import OrderService from '../services/orderService.js';
 import { successResponse } from '../utils/responseUtils.js';
 
 class OrderController {
+  static async getAdminOrders(req, res, next) {
+    try {
+      const result = await OrderService.getAdminOrders({
+        status: req.query.status || null,
+        page: Number(req.query.page) || 1,
+        limit: Number(req.query.limit) || 20
+      });
+      return successResponse(res, 200, 'Đã tải danh sách đơn hàng', result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getAdminOrder(req, res, next) {
+    try {
+      const order = await OrderService.getAdminOrder(req.params.orderId);
+      return successResponse(res, 200, 'Đã tải chi tiết đơn hàng', { order });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async getCheckoutOptions(req, res, next) {
     try {
       const options = await OrderService.getCheckoutOptions(req.user.id);
@@ -36,7 +58,12 @@ class OrderController {
   static async getByIdempotencyKey(req, res, next) {
     try {
       const order = await OrderService.getByIdempotencyKey(req.user.id, req.params.key);
-      return successResponse(res, 200, 'Đã khôi phục đơn hàng', { order });
+      return successResponse(
+        res,
+        200,
+        order ? 'Đã khôi phục đơn hàng' : 'Chưa có đơn hàng cho yêu cầu này',
+        { order }
+      );
     } catch (error) {
       return next(error);
     }
@@ -56,12 +83,13 @@ class OrderController {
 
   static async updateStatus(req, res, next) {
     try {
-      const order = await OrderService.updateStatus(
+      await OrderService.updateStatus(
         req.params.orderId,
         req.user.id,
         req.body.status,
         req.body.note
       );
+      const order = await OrderService.getAdminOrder(req.params.orderId);
       return successResponse(res, 200, 'Đã cập nhật trạng thái đơn hàng', { order });
     } catch (error) {
       return next(error);

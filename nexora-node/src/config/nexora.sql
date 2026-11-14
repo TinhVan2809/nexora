@@ -451,7 +451,7 @@ CREATE TABLE `product_variants` (
   `price` decimal(12,2) NOT NULL,
   `compare_at_price` decimal(12,2) DEFAULT NULL,
   `stock_quantity` int unsigned NOT NULL DEFAULT '0',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1', --Còn kinh doanh--
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `camera` varchar(50) COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,

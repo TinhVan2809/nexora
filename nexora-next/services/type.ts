@@ -186,6 +186,85 @@ export interface OrderResponse {
   data: { order: OrderRecord };
 }
 
+export interface OrderRecoveryResponse {
+  success: boolean;
+  message: string;
+  data: { order: OrderRecord | null };
+}
+
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "payment_failed"
+  | "refunded"
+  | "return_requested"
+  | "returned";
+
+export interface AdminOrderSummary {
+  id: number;
+  order_code: string;
+  status: OrderStatus;
+  total_amount: string;
+  created_at: string;
+  recipient_name: string;
+  recipient_phone: string;
+  customer_name: string;
+  customer_email: string;
+  payment_method: string | null;
+  payment_status: string | null;
+}
+
+export interface AdminOrdersResponse {
+  success: boolean;
+  message: string;
+  data: {
+    orders: AdminOrderSummary[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+    statusCounts: Partial<Record<OrderStatus, number>>;
+  };
+}
+
+export interface AdminOrderRecord extends OrderRecord {
+  status: OrderStatus;
+  created_at: string;
+  updated_at: string;
+  note: string | null;
+  customer_id: number;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string | null;
+  payments: Array<{
+    method: string;
+    status: string;
+    amount: string;
+    transaction_ref: string | null;
+    paid_at: string | null;
+    created_at: string;
+  }>;
+  history: Array<{
+    from_status: string | null;
+    to_status: OrderStatus;
+    note: string | null;
+    created_at: string;
+    actor_name: string;
+  }>;
+}
+
+export interface AdminOrderDetailResponse {
+  success: boolean;
+  message: string;
+  data: { order: AdminOrderRecord };
+}
+
 export interface ProductDetailResponse {
   success: boolean;
   message: string;

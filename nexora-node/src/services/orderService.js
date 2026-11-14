@@ -201,7 +201,7 @@ class OrderService {
         if (moneyToMinor(submittedLine.unitPrice) !== moneyToMinor(line.price)) {
           throw errorWithStatus('Giá sản phẩm đã thay đổi. Vui lòng kiểm tra lại giá mới', 409, 'PRICE_CHANGED');
         }
-        if (!line.is_active || line.product_status !== 'active') {
+        if (!line.is_active || line.product_status === 'archived') {
           throw errorWithStatus(`Sản phẩm ${line.product_name} không còn kinh doanh`, 409, 'PRODUCT_UNAVAILABLE');
         }
         if (Number(line.quantity) > Number(line.stock_quantity)) {
@@ -391,10 +391,131 @@ class OrderService {
       `SELECT id FROM orders WHERE user_id = ? AND idempotency_key = ?`,
       [userId, idempotencyKey]
     );
-    if (!rows.length) {
-      throw errorWithStatus('Chưa tìm thấy đơn hàng cho yêu cầu này', 404, 'ORDER_NOT_FOUND');
-    }
+    if (!rows.length) return null;
     return this.getOrder(userId, rows[0].id);
+  }
+
+  static async getAdminOrders({ status = null, page = 1, limit = 20 }) {
+    const safePage = Number.isSafeInteger(Number(page)) && Number(page) > 0
+      ? Math.min(Number(page), 100000)
+      : 1;
+    const safeLimit = Number.isSafeInteger(Number(limit)) && Number(limit) > 0
+      ? Math.min(Number(limit), 100)
+      : 20;
+    const offset = (safePage - 1) * safeLimit;
+    const statusFilter = status ? 'WHERE o.status = ?' : '';
+    const countParams = status ? [status] : [];
+    const [[orders], [countRows], [statusRows]] = await Promise.all([
+      pool.execute(
+        `SELECT o.id, o.order_code, o.status, o.total_amount, o.created_at,
+                o.recipient_name, o.recipient_phone, u.full_name AS customer_name,
+                u.email AS customer_email
+         FROM orders o
+         INNER JOIN users u ON u.id = o.user_id
+         ${statusFilter}
+         ORDER BY o.created_at DESC, o.id DESC
+         LIMIT ${safeLimit} OFFSET ${offset}`,
+        countParams
+      ),
+      pool.execute(
+        `SELECT COUNT(*) AS total FROM orders o ${statusFilter}`,
+        countParams
+      ),
+      pool.query(
+        `SELECT status, COUNT(*) AS total FROM orders GROUP BY status`
+      )
+    ]);
+
+    if (orders.length) {
+      const placeholders = orders.map(() => '?').join(', ');
+      const [paymentRows] = await pool.execute(
+        `SELECT order_id, method, status
+         FROM payments
+         WHERE order_id IN (${placeholders})
+         ORDER BY id DESC`,
+        orders.map(order => order.id)
+      );
+      const latestPayments = new Map();
+      for (const payment of paymentRows) {
+        if (!latestPayments.has(String(payment.order_id))) {
+          latestPayments.set(String(payment.order_id), payment);
+        }
+      }
+
+      for (const order of orders) {
+        const payment = latestPayments.get(String(order.id));
+        order.payment_method = payment?.method ?? null;
+        order.payment_status = payment?.status ?? null;
+      }
+    }
+
+    return {
+      orders,
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total: Number(countRows[0].total),
+        totalPages: Math.ceil(Number(countRows[0].total) / safeLimit)
+      },
+      statusCounts: statusRows.reduce((counts, row) => {
+        counts[row.status] = Number(row.total);
+        return counts;
+      }, {})
+    };
+  }
+
+  static async getAdminOrder(orderId) {
+    const [[orders], [items], [payments], [history]] = await Promise.all([
+      pool.execute(
+        `SELECT o.id, o.order_code, o.status, o.subtotal, o.discount_amount,
+                o.shipping_fee, o.tax_amount, o.total_amount,
+                o.shipping_method_name, o.recipient_name, o.recipient_phone,
+                o.shipping_address, o.note, o.created_at, o.updated_at,
+                u.id AS customer_id, u.full_name AS customer_name,
+                u.email AS customer_email, u.phone AS customer_phone
+         FROM orders o
+         INNER JOIN users u ON u.id = o.user_id
+         WHERE o.id = ?`,
+        [orderId]
+      ),
+      pool.execute(
+        `SELECT product_name, sku, variant_snapshot, unit_price, quantity, line_total
+         FROM order_items WHERE order_id = ? ORDER BY id`,
+        [orderId]
+      ),
+      pool.execute(
+        `SELECT method, status, amount, transaction_ref, paid_at, created_at
+         FROM payments WHERE order_id = ? ORDER BY id DESC`,
+        [orderId]
+      ),
+      pool.execute(
+        `SELECT h.from_status, h.to_status, h.note, h.created_at,
+                u.full_name AS actor_name
+         FROM order_status_history h
+         INNER JOIN users u ON u.id = h.actor_user_id
+         WHERE h.order_id = ? ORDER BY h.created_at DESC, h.id DESC`,
+        [orderId]
+      )
+    ]);
+
+    if (!orders.length) {
+      throw errorWithStatus('Không tìm thấy đơn hàng', 404, 'ORDER_NOT_FOUND');
+    }
+
+    return {
+      ...orders[0],
+      shipping_address: typeof orders[0].shipping_address === 'string'
+        ? JSON.parse(orders[0].shipping_address)
+        : orders[0].shipping_address,
+      items: items.map(item => ({
+        ...item,
+        variant_snapshot: typeof item.variant_snapshot === 'string'
+          ? JSON.parse(item.variant_snapshot)
+          : item.variant_snapshot
+      })),
+      payments,
+      history
+    };
   }
 
   static async confirmBankTransfer(orderId, transactionRef) {

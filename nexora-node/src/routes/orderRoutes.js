@@ -1,13 +1,41 @@
 import express from 'express';
-import { body, param } from 'express-validator';
+import { body, param, query } from 'express-validator';
 import OrderController from '../controllers/orderController.js';
 import { authenticate, authorizeAdmin } from '../middlewares/authMiddleware.js';
 import { handleValidationErrors } from '../middlewares/validationMiddleware.js';
 
 const router = express.Router();
+const ORDER_STATUSES = [
+  'pending',
+  'confirmed',
+  'processing',
+  'shipped',
+  'delivered',
+  'cancelled',
+  'payment_failed',
+  'refunded',
+  'return_requested',
+  'returned'
+];
 
 router.use(authenticate);
 router.get('/checkout-options', OrderController.getCheckoutOptions);
+router.get(
+  '/admin',
+  authorizeAdmin,
+  query('status').optional().isIn(ORDER_STATUSES),
+  query('page').optional().isInt({ min: 1, max: 100000 }).toInt(),
+  query('limit').optional().isInt({ min: 1, max: 100 }).toInt(),
+  handleValidationErrors,
+  OrderController.getAdminOrders
+);
+router.get(
+  '/admin/:orderId',
+  authorizeAdmin,
+  param('orderId').isInt({ min: 1 }).toInt(),
+  handleValidationErrors,
+  OrderController.getAdminOrder
+);
 router.post(
   '/',
   body('cartSnapshot').isArray({ min: 1, max: 50 }),
