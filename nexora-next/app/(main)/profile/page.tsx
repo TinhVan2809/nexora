@@ -213,7 +213,7 @@ export default function Profile() {
                   {group.items.map(({ id, label, icon: Icon, count }) => (
                     <button
                       aria-current={section === id ? "page" : undefined}
-                      className={`flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition sm:gap-2.5 sm:text-sm ${
+                      className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition sm:gap-2.5 sm:text-sm ${
                         section === id
                           ? "bg-neutral-950 text-white"
                           : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"

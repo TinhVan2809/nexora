@@ -410,8 +410,8 @@ class OrderService {
       ? `AND o.status IN (${statuses.map(() => '?').join(', ')})`
       : '';
     const params = statuses.length
-      ? [userId, ...statuses, safeLimit, offset]
-      : [userId, safeLimit, offset];
+      ? [userId, ...statuses]
+      : [userId];
     const [[orders], [countRows], [statusRows]] = await Promise.all([
       pool.execute(
         `SELECT o.id, o.order_code, o.status, o.total_amount, o.created_at,
