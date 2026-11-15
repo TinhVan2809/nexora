@@ -21,6 +21,16 @@ const ORDER_STATUSES = [
 router.use(authenticate);
 router.get('/checkout-options', OrderController.getCheckoutOptions);
 router.get(
+  '/',
+  query('status').optional().custom(value =>
+    String(value).split(',').every(status => ORDER_STATUSES.includes(status))
+  ),
+  query('page').optional().isInt({ min: 1, max: 100000 }).toInt(),
+  query('limit').optional().isInt({ min: 1, max: 50 }).toInt(),
+  handleValidationErrors,
+  OrderController.getCustomerOrders
+);
+router.get(
   '/admin',
   authorizeAdmin,
   query('status').optional().isIn(ORDER_STATUSES),

@@ -2,6 +2,21 @@ import OrderService from '../services/orderService.js';
 import { successResponse } from '../utils/responseUtils.js';
 
 class OrderController {
+  static async getCustomerOrders(req, res, next) {
+    try {
+      const result = await OrderService.getCustomerOrders(req.user.id, {
+        status: req.query.status
+          ? String(req.query.status).split(',')
+          : null,
+        page: Number(req.query.page) || 1,
+        limit: Number(req.query.limit) || 10
+      });
+      return successResponse(res, 200, 'Đã tải đơn hàng của bạn', result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async getAdminOrders(req, res, next) {
     try {
       const result = await OrderService.getAdminOrders({

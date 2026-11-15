@@ -265,6 +265,39 @@ export interface AdminOrderDetailResponse {
   data: { order: AdminOrderRecord };
 }
 
+export interface CustomerOrderSummary {
+  id: number;
+  order_code: string;
+  status: OrderStatus;
+  total_amount: string;
+  created_at: string;
+  shipping_method_name: string | null;
+  recipient_name: string;
+  payment_method: string | null;
+  payment_status: string | null;
+  items: Array<{
+    product_name: string;
+    sku: string;
+    quantity: number;
+    line_total: string;
+  }>;
+}
+
+export interface CustomerOrdersResponse {
+  success: boolean;
+  message: string;
+  data: {
+    orders: CustomerOrderSummary[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+    statusCounts: Partial<Record<OrderStatus, number>>;
+  };
+}
+
 export interface ProductDetailResponse {
   success: boolean;
   message: string;

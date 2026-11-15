@@ -5,6 +5,7 @@ import type {
   OrderStatus,
   OrderRecoveryResponse,
   OrderResponse,
+  CustomerOrdersResponse,
 } from "@/services/type";
 
 export function useCheckoutOptions(enabled: boolean) {
@@ -56,6 +57,17 @@ export function useOrderRecovery(idempotencyKey: string | null) {
     },
     enabled: Boolean(idempotencyKey),
     retry: false,
+  });
+}
+
+export function useCustomerOrders(status?: OrderStatus[], page = 1, enabled = true) {
+  return useQuery<CustomerOrdersResponse, Error>({
+    queryKey: ["orders", "customer", status?.join(",") ?? "all", page],
+    queryFn: ({ signal }) =>
+      orderService.getCustomerOrders({ status, page, limit: 10, signal }),
+    enabled,
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 

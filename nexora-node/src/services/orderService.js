@@ -395,6 +395,102 @@ class OrderService {
     return this.getOrder(userId, rows[0].id);
   }
 
+  static async getCustomerOrders(userId, { status = null, page = 1, limit = 10 } = {}) {
+    const safePage = Number.isSafeInteger(Number(page)) && Number(page) > 0
+      ? Math.min(Number(page), 100000)
+      : 1;
+    const safeLimit = Number.isSafeInteger(Number(limit)) && Number(limit) > 0
+      ? Math.min(Number(limit), 50)
+      : 10;
+    const offset = (safePage - 1) * safeLimit;
+    const statuses = status
+      ? (Array.isArray(status) ? status : String(status).split(','))
+      : [];
+    const statusFilter = statuses.length
+      ? `AND o.status IN (${statuses.map(() => '?').join(', ')})`
+      : '';
+    const params = statuses.length
+      ? [userId, ...statuses, safeLimit, offset]
+      : [userId, safeLimit, offset];
+    const [[orders], [countRows], [statusRows]] = await Promise.all([
+      pool.execute(
+        `SELECT o.id, o.order_code, o.status, o.total_amount, o.created_at,
+                o.shipping_method_name, o.recipient_name
+         FROM orders o
+         WHERE o.user_id = ? ${statusFilter}
+         ORDER BY o.created_at DESC, o.id DESC
+         LIMIT ${safeLimit} OFFSET ${offset}`,
+        params
+      ),
+      pool.execute(
+        `SELECT COUNT(*) AS total
+         FROM orders o
+         WHERE o.user_id = ? ${statusFilter}`,
+        statuses.length ? [userId, ...statuses] : [userId]
+      ),
+      pool.execute(
+        `SELECT status, COUNT(*) AS total
+         FROM orders
+         WHERE user_id = ?
+         GROUP BY status`,
+        [userId]
+      )
+    ]);
+
+    if (orders.length) {
+      const placeholders = orders.map(() => '?').join(', ');
+      const orderIds = orders.map(order => order.id);
+      const [[items], [payments]] = await Promise.all([
+        pool.execute(
+          `SELECT order_id, product_name, sku, quantity, line_total
+           FROM order_items
+           WHERE order_id IN (${placeholders})
+           ORDER BY id`,
+          orderIds
+        ),
+        pool.execute(
+          `SELECT order_id, method, status
+           FROM payments
+           WHERE order_id IN (${placeholders})
+           ORDER BY id DESC`,
+          orderIds
+        )
+      ]);
+      const itemsByOrder = new Map();
+      const paymentsByOrder = new Map();
+      for (const item of items) {
+        const key = String(item.order_id);
+        const orderItems = itemsByOrder.get(key) ?? [];
+        orderItems.push(item);
+        itemsByOrder.set(key, orderItems);
+      }
+      for (const payment of payments) {
+        const key = String(payment.order_id);
+        if (!paymentsByOrder.has(key)) paymentsByOrder.set(key, payment);
+      }
+      for (const order of orders) {
+        order.items = itemsByOrder.get(String(order.id)) ?? [];
+        const payment = paymentsByOrder.get(String(order.id));
+        order.payment_method = payment?.method ?? null;
+        order.payment_status = payment?.status ?? null;
+      }
+    }
+
+    return {
+      orders,
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total: Number(countRows[0].total),
+        totalPages: Math.ceil(Number(countRows[0].total) / safeLimit)
+      },
+      statusCounts: statusRows.reduce((counts, row) => {
+        counts[row.status] = Number(row.total);
+        return counts;
+      }, {})
+    };
+  }
+
   static async getAdminOrders({ status = null, page = 1, limit = 20 }) {
     const safePage = Number.isSafeInteger(Number(page)) && Number(page) > 0
       ? Math.min(Number(page), 100000)

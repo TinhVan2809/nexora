@@ -10,6 +10,7 @@ import type {
     OrderRecoveryResponse,
     AdminOrdersResponse,
     AdminOrderDetailResponse,
+    CustomerOrdersResponse,
     OrderStatus,
     CreateProductInput,
     CreateProductResponse,
@@ -149,6 +150,30 @@ export const cartService = {
 }
 
 export const orderService = {
+    getCustomerOrders: ({
+        status,
+        page = 1,
+        limit = 10,
+        signal,
+    }: {
+        status?: OrderStatus | OrderStatus[];
+        page?: number;
+        limit?: number;
+        signal?: AbortSignal;
+    } = {}) => {
+        const params = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+        });
+        if (status) params.set("status", Array.isArray(status) ? status.join(",") : status);
+
+        return request<CustomerOrdersResponse>(`${URL_BASE}/orders?${params}`, {
+            method: "GET",
+            signal,
+            cache: "no-store",
+        });
+    },
+
     getAdminOrders: ({
         status,
         page = 1,
