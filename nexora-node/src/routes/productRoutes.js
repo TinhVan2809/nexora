@@ -1,6 +1,11 @@
 import express from 'express';
+import { body, param } from 'express-validator';
 import ProductController from '../controllers/productController.js';
-import { authenticate, authorizeAdmin } from '../middlewares/authMiddleware.js';
+import {
+  authenticate,
+  authorizeAdmin,
+  optionalAuthenticate
+} from '../middlewares/authMiddleware.js';
 import {
   receiveOptionalProductImage,
   receiveProductImage
@@ -27,6 +32,40 @@ router.get(
   productIdValidation,
   handleValidationErrors,
   ProductController.getRelatedProducts
+);
+router.get(
+  '/:productId/reviews',
+  optionalAuthenticate,
+  productIdValidation,
+  handleValidationErrors,
+  ProductController.getProductReviews
+);
+router.post(
+  '/:productId/reviews',
+  authenticate,
+  productIdValidation,
+  body('rating').isInt({ min: 1, max: 5 }).toInt(),
+  body('comment').optional({ nullable: true }).isString().trim().isLength({ max: 5000 }),
+  handleValidationErrors,
+  ProductController.createProductReview
+);
+router.put(
+  '/:productId/reviews/:reviewId',
+  authenticate,
+  productIdValidation,
+  param('reviewId').isInt({ min: 1 }).toInt(),
+  body('rating').isInt({ min: 1, max: 5 }).toInt(),
+  body('comment').optional({ nullable: true }).isString().trim().isLength({ max: 5000 }),
+  handleValidationErrors,
+  ProductController.updateProductReview
+);
+router.delete(
+  '/:productId/reviews/:reviewId',
+  authenticate,
+  productIdValidation,
+  param('reviewId').isInt({ min: 1 }).toInt(),
+  handleValidationErrors,
+  ProductController.deleteProductReview
 );
 router.get(
   '/:productId',

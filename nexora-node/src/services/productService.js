@@ -31,6 +31,22 @@ class ProductService {
     return ProductModel.getRelatedProducts(productId, limit);
   }
 
+  static async getProductReviews(productId, page, limit, userId) {
+    return ProductModel.getProductReviews(productId, page, limit, userId);
+  }
+
+  static async createProductReview(userId, productId, review) {
+    return ProductModel.createProductReview(userId, productId, review);
+  }
+
+  static async updateProductReview(userId, productId, reviewId, review) {
+    return ProductModel.updateProductReview(userId, productId, reviewId, review);
+  }
+
+  static async deleteProductReview(userId, productId, reviewId) {
+    return ProductModel.deleteProductReview(userId, productId, reviewId);
+  }
+
   static async addProduct(productData, user) {
     ProductService.requireAdmin(user);
     return ProductModel.addProduct(productData);

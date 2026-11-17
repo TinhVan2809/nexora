@@ -449,6 +449,49 @@ export interface ProductCollectionResponse {
   };
 }
 
+export interface ProductReview {
+  id: number;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  reviewer_name: string;
+}
+
+export interface ProductReviewRecord extends ProductReview {
+  status: "pending" | "published" | "hidden";
+  updated_at: string;
+}
+
+export interface ProductReviewMutationResponse {
+  success: boolean;
+  message: string;
+  data: { review: ProductReviewRecord };
+}
+
+export interface ProductReviewsResponse {
+  success: boolean;
+  message: string;
+  data: {
+    reviews: ProductReview[];
+    my_review: ProductReviewRecord | null;
+    summary: {
+      total: number;
+      average_rating: number;
+    };
+    pagination: {
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
+  };
+}
+
+export interface DeleteProductReviewResponse {
+  success: boolean;
+  message: string;
+  data: { reviewId: number };
+}
+
 export interface AuthResponse {
   success: boolean;
   message: string;

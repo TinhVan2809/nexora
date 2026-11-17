@@ -68,6 +68,78 @@ class ProductController {
     }
   }
 
+  static async getProductReviews(req, res, next) {
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    const limit = req.query.limit === undefined ? 10 : Number(req.query.limit);
+    if (
+      !Number.isSafeInteger(page) ||
+      page < 1 ||
+      page > 100000 ||
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      limit > 50
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'page phải từ 1 đến 100000 và limit phải từ 1 đến 50'
+      });
+    }
+
+    try {
+      const result = await ProductService.getProductReviews(
+        Number(req.params.productId),
+        page,
+        limit,
+        req.user?.id ?? null
+      );
+      return successResponse(res, 200, 'Lấy danh sách đánh giá thành công', result);
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async createProductReview(req, res, next) {
+    try {
+      const review = await ProductService.createProductReview(
+        req.user.id,
+        Number(req.params.productId),
+        req.body
+      );
+      return successResponse(res, 201, 'Gửi đánh giá thành công, đang chờ duyệt', { review });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateProductReview(req, res, next) {
+    try {
+      const review = await ProductService.updateProductReview(
+        req.user.id,
+        Number(req.params.productId),
+        Number(req.params.reviewId),
+        req.body
+      );
+      return successResponse(res, 200, 'Cập nhật đánh giá thành công, đang chờ duyệt', { review });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async deleteProductReview(req, res, next) {
+    try {
+      await ProductService.deleteProductReview(
+        req.user.id,
+        Number(req.params.productId),
+        Number(req.params.reviewId)
+      );
+      return successResponse(res, 200, 'Đã xóa đánh giá thành công', {
+        reviewId: Number(req.params.reviewId)
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   // Thêm sản phẩm
   static async addProduct(req, res, next) {
     try {

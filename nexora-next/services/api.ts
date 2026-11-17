@@ -20,6 +20,9 @@ import type {
     ProductDetailResponse,
     ProductListResponse,
     ProductOptionsResponse,
+    ProductReviewMutationResponse,
+    ProductReviewsResponse,
+    DeleteProductReviewResponse,
     UpdateProductInfoInput,
     UpdateVariantInput,
 } from "@/services/type";
@@ -274,6 +277,53 @@ export const productService = {
             } as RequestInit & { next?: { revalidate?: number } },
         );
     },
+
+    getProductReviews: async (
+        productId: number,
+        page = 1,
+        limit = 10,
+        signal?: AbortSignal,
+    ) => {
+        const params = new URLSearchParams({
+            page: String(page),
+            limit: String(limit),
+        });
+        return request<ProductReviewsResponse>(
+            `${URL_BASE}/products/${productId}/reviews?${params}`,
+            {
+                method: "GET",
+                signal,
+                cache: "no-store",
+            },
+        );
+    },
+
+    createProductReview: (productId: number, input: { rating: number; comment: string }) =>
+        request<ProductReviewMutationResponse>(`${URL_BASE}/products/${productId}/reviews`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(input),
+        }),
+
+    updateProductReview: (
+        productId: number,
+        reviewId: number,
+        input: { rating: number; comment: string },
+    ) =>
+        request<ProductReviewMutationResponse>(
+            `${URL_BASE}/products/${productId}/reviews/${reviewId}`,
+            {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(input),
+            },
+        ),
+
+    deleteProductReview: (productId: number, reviewId: number) =>
+        request<DeleteProductReviewResponse>(
+            `${URL_BASE}/products/${productId}/reviews/${reviewId}`,
+            { method: "DELETE" },
+        ),
 
     getProductOptions: async () => {
         return request<ProductOptionsResponse>(`${URL_BASE}/products/options`, {

@@ -459,7 +459,7 @@ export default function ProductPurchasePanel({
                       ? "Đang thêm vào giỏ..."
                       : canAddToCart
                         ? "Thêm vào giỏ hàng"
-                        : "Phiên bản đã hết hàng"}
+                        : "Phiên bản này đã hết hàng."}
                   </button>
 
                   {/* Like button */}
@@ -484,7 +484,7 @@ export default function ProductPurchasePanel({
 
               {addToCart.isSuccess && (
                 <p role="status" className="mt-3 text-sm text-emerald-700">
-                  Đã thêm sản phẩm vào giỏ hàng.
+                  Added to cart
                 </p>
               )}
               {addToCart.isError && (

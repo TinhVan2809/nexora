@@ -11,6 +11,7 @@ import type {
     ProductDetailResponse,
     ProductListResponse,
     ProductOptionsResponse,
+    ProductReviewsResponse,
     UpdateProductInfoInput,
     UpdateVariantInput,
 } from "@/services/type";
@@ -141,5 +142,61 @@ export function useGetDetail(id: number) {
         queryFn: () => productService.getDetail(id),
         enabled: Number.isInteger(id) && id > 0,
         staleTime: 5 * 60 * 1000,
+    });
+}
+
+export function useProductReviews(
+    productId: number,
+    page: number,
+    enabled: boolean,
+) {
+    return useQuery<ProductReviewsResponse, Error>({
+        queryKey: ["product-reviews", productId, page],
+        queryFn: ({ signal }) =>
+            productService.getProductReviews(productId, page, 10, signal),
+        enabled: enabled && Number.isSafeInteger(productId) && productId > 0,
+        staleTime: 60 * 1000,
+    });
+}
+
+function invalidateProductReviews(
+    queryClient: ReturnType<typeof useQueryClient>,
+    productId: number,
+) {
+    return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["product-reviews", productId] }),
+        queryClient.invalidateQueries({ queryKey: ["product", productId] }),
+    ]);
+}
+
+export function useCreateProductReview(productId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (input: { rating: number; comment: string }) =>
+            productService.createProductReview(productId, input),
+        onSuccess: () => invalidateProductReviews(queryClient, productId),
+    });
+}
+
+export function useUpdateProductReview(productId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({
+            reviewId,
+            input,
+        }: {
+            reviewId: number;
+            input: { rating: number; comment: string };
+        }) => productService.updateProductReview(productId, reviewId, input),
+        onSuccess: () => invalidateProductReviews(queryClient, productId),
+    });
+}
+
+export function useDeleteProductReview(productId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (reviewId: number) =>
+            productService.deleteProductReview(productId, reviewId),
+        onSuccess: () => invalidateProductReviews(queryClient, productId),
     });
 }

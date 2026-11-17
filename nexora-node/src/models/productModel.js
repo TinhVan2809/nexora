@@ -154,6 +154,170 @@ class ProductModel {
     return rows;
   }
 
+  static async getProductReviews(productId, page = 1, limit = 10, userId = null) {
+    const offset = (page - 1) * limit;
+    const [productRows] = await pool.query(
+      `SELECT id FROM products WHERE id = ? AND status <> 'archived'`,
+      [productId]
+    );
+    if (!productRows.length) {
+      const error = new Error("Không tìm thấy sản phẩm");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const [reviewRows, countRows, ratingRows, ownReviewRows] = await Promise.all([
+      pool.query(
+        `SELECT r.id, r.rating, r.comment, r.created_at, u.full_name AS reviewer_name
+         FROM reviews AS r
+         INNER JOIN users AS u ON u.id = r.user_id
+         WHERE r.product_id = ? AND r.status = 'published'
+         ORDER BY r.created_at DESC, r.id DESC
+         LIMIT ${limit} OFFSET ${offset}`,
+        [productId]
+      ),
+      pool.query(
+        `SELECT COUNT(*) AS total
+         FROM reviews
+         WHERE product_id = ? AND status = 'published'`,
+        [productId]
+      ),
+      pool.query(
+        `SELECT AVG(rating) AS average_rating
+         FROM reviews
+         WHERE product_id = ? AND status = 'published'`,
+        [productId]
+      ),
+      userId
+        ? pool.query(
+            `SELECT r.id, r.rating, r.comment, r.status, r.created_at,
+                    r.updated_at, u.full_name AS reviewer_name
+             FROM reviews AS r
+             INNER JOIN users AS u ON u.id = r.user_id
+             WHERE r.product_id = ? AND r.user_id = ?
+             ORDER BY r.created_at DESC, r.id DESC
+             LIMIT 1`,
+            [productId, userId]
+          )
+        : Promise.resolve([[]])
+    ]);
+
+    const total = Number(countRows[0][0]?.total ?? 0);
+    return {
+      reviews: reviewRows[0],
+      summary: {
+        total,
+        average_rating: Number(ratingRows[0][0]?.average_rating ?? 0)
+      },
+      my_review: ownReviewRows[0][0] ?? null,
+      pagination: {
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    };
+  }
+
+  static async createProductReview(userId, productId, { rating, comment }) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [products] = await connection.query(
+        `SELECT id FROM products
+         WHERE id = ? AND status <> 'archived'
+         FOR UPDATE`,
+        [productId]
+      );
+      if (!products.length) {
+        const error = new Error("Không tìm thấy sản phẩm");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      const [existingReviews] = await connection.query(
+        `SELECT id FROM reviews WHERE product_id = ? AND user_id = ? LIMIT 1`,
+        [productId, userId]
+      );
+      if (existingReviews.length) {
+        const error = new ConflictError("Bạn đã đánh giá sản phẩm này");
+        error.publicCode = "REVIEW_ALREADY_EXISTS";
+        throw error;
+      }
+
+      const [result] = await connection.query(
+        `INSERT INTO reviews (user_id, product_id, rating, comment)
+         VALUES (?, ?, ?, ?)`,
+        [userId, productId, rating, comment || null]
+      );
+      const [rows] = await connection.query(
+        `SELECT r.id, r.rating, r.comment, r.status, r.created_at,
+                r.updated_at, u.full_name AS reviewer_name
+         FROM reviews AS r
+         INNER JOIN users AS u ON u.id = r.user_id
+         WHERE r.id = ? AND r.user_id = ?`,
+        [result.insertId, userId]
+      );
+      await connection.commit();
+      return rows[0];
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error('Product review transaction rollback failed:', rollbackError);
+      }
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  static async updateProductReview(userId, productId, reviewId, { rating, comment }) {
+    const [existingRows] = await pool.query(
+      `SELECT id FROM reviews
+       WHERE id = ? AND product_id = ? AND user_id = ?`,
+      [reviewId, productId, userId]
+    );
+    if (!existingRows.length) {
+      const error = new Error("Không tìm thấy đánh giá của bạn");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    await pool.query(
+      `UPDATE reviews
+       SET rating = ?, comment = ?, status = 'pending'
+       WHERE id = ? AND product_id = ? AND user_id = ?`,
+      [rating, comment || null, reviewId, productId, userId]
+    );
+    const [rows] = await pool.query(
+      `SELECT r.id, r.rating, r.comment, r.status, r.created_at,
+              r.updated_at, u.full_name AS reviewer_name
+       FROM reviews AS r
+       INNER JOIN users AS u ON u.id = r.user_id
+       WHERE r.id = ? AND r.product_id = ? AND r.user_id = ?`,
+      [reviewId, productId, userId]
+    );
+    if (!rows.length) {
+      const error = new Error("Không tìm thấy đánh giá của bạn");
+      error.statusCode = 404;
+      throw error;
+    }
+    return rows[0];
+  }
+
+  static async deleteProductReview(userId, productId, reviewId) {
+    const [result] = await pool.query(
+      `DELETE FROM reviews
+       WHERE id = ? AND product_id = ? AND user_id = ?`,
+      [reviewId, productId, userId]
+    );
+    if (result.affectedRows === 0) {
+      const error = new Error("Không tìm thấy đánh giá của bạn");
+      error.statusCode = 404;
+      throw error;
+    }
+  }
+
   /**
    * Lấy thông tin chi tiết sản phẩm theo ID
    * @param {number} productId

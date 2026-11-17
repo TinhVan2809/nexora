@@ -1,7 +1,15 @@
 "use client";
 
 import { ProductDetailResponse, ProductVariant } from "@/services/type";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  useCreateProductReview,
+  useDeleteProductReview,
+  useProductReviews,
+  useUpdateProductReview,
+} from "@/hooks/useProduct";
 
 interface DetailShellProps {
   product: ProductDetailResponse["data"]["product"];
@@ -17,8 +25,6 @@ export default function DetailShell({ product }: DetailShellProps) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     product.variants[0] || null
   );
-
-  console.log(product);
 
   return (
     <section className="px-10" id="details">
@@ -76,7 +82,13 @@ export default function DetailShell({ product }: DetailShellProps) {
           />
         )}
         {tabs === "shipping-panel" && <p>Shipping panel</p>}
-        {tabs === "reviews-panel" && <p>Reviews panel</p>}
+        {tabs === "reviews-panel" && (
+          <Reviews
+            productId={Number(product.id)}
+            averageRating={product.average_rating}
+            reviewCount={product.review_count}
+          />
+        )}
       </div>
     </section>
   );
@@ -198,4 +210,284 @@ function SpecificationRow({ label, value }: SpecificationRowProps) {
     </div>
   );
 }
- 
+
+export function Reviews({
+  productId,
+  averageRating,
+  reviewCount,
+}: {
+  productId: number;
+  averageRating: number;
+  reviewCount: number;
+}) {
+  const [page, setPage] = useState(1);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [formError, setFormError] = useState("");
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const reviewsQuery = useProductReviews(productId, page, true);
+  const data = reviewsQuery.data?.data;
+  const ownReview = data?.my_review ?? null;
+  const createReview = useCreateProductReview(productId);
+  const updateReview = useUpdateProductReview(productId);
+  const deleteReview = useDeleteProductReview(productId);
+  const isSaving = createReview.isPending || updateReview.isPending;
+  const displayedRating = data?.summary.average_rating ?? averageRating;
+  const displayedReviewCount = data?.summary.total ?? reviewCount;
+
+  function openReviewForm() {
+    setRating(ownReview?.rating ?? 5);
+    setComment(ownReview?.comment ?? "");
+    setFormError("");
+    setIsFormOpen(true);
+  }
+
+  async function submitReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormError("");
+    const input = { rating, comment: comment.trim() };
+    try {
+      if (ownReview) {
+        await updateReview.mutateAsync({ reviewId: ownReview.id, input });
+      } else {
+        await createReview.mutateAsync(input);
+      }
+      setIsFormOpen(false);
+      setPage(1);
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not save your review.");
+    }
+  }
+
+  async function removeReview() {
+    if (!ownReview || !window.confirm("Delete your review?")) return;
+    setFormError("");
+    try {
+      await deleteReview.mutateAsync(ownReview.id);
+      setIsFormOpen(false);
+      setPage(1);
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not delete your review.");
+    }
+  }
+
+  return (
+    <section aria-label="Product reviews" className="mx-auto max-w-6xl">
+      <div className="grid gap-8 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.8fr)] lg:gap-12">
+        <aside>
+          <div className="bg-[#f5f5f4] p-7 sm:p-9">
+            <p className="text-5xl font-medium tracking-tight text-neutral-950">
+              {displayedRating.toFixed(1)}
+            </p>
+            <div
+              aria-label={`Average rating ${displayedRating.toFixed(1)} out of 5`}
+              className="mt-3 text-base tracking-wide text-neutral-950"
+            >
+              {"★".repeat(Math.max(0, Math.min(5, Math.round(displayedRating))))}
+              <span className="text-neutral-300">
+                {"★".repeat(5 - Math.max(0, Math.min(5, Math.round(displayedRating))))}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-neutral-600">
+              Based on {displayedReviewCount.toLocaleString("vi-VN")} published reviews
+            </p>
+            {isAuthLoading ? (
+              <p className="mt-5 text-sm text-neutral-500">Checking your account...</p>
+            ) : isAuthenticated ? (
+              <button
+                className="mt-5 min-h-11 bg-neutral-950 px-5 text-sm font-medium text-white transition hover:bg-neutral-800"
+                onClick={openReviewForm}
+                type="button"
+              >
+                {ownReview ? "Edit Your Review" : "Write a Review"}
+              </button>
+            ) : (
+              <Link
+                className="mt-5 inline-flex min-h-11 items-center bg-neutral-950 px-5 text-sm font-medium text-white transition hover:bg-neutral-800"
+                href="/auth/login"
+              >
+                Sign in to Review
+              </Link>
+            )}
+          </div>
+
+          {ownReview && (
+            <div className="mt-4 border border-neutral-200 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-neutral-950">Your review</h3>
+                  <p className="mt-1 text-xs capitalize text-neutral-500">
+                    {ownReview.status === "pending"
+                      ? "Pending moderation"
+                      : ownReview.status === "hidden"
+                        ? "Hidden by moderation"
+                        : "Published"}
+                  </p>
+                </div>
+                <span aria-label={`${ownReview.rating} out of 5 stars`} className="text-sm tracking-wide">
+                  {"★".repeat(ownReview.rating)}
+                  <span className="text-neutral-300">{"★".repeat(5 - ownReview.rating)}</span>
+                </span>
+              </div>
+              {ownReview.comment && (
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-neutral-600">
+                  {ownReview.comment}
+                </p>
+              )}
+              <button
+                className="mt-4 text-xs font-semibold underline underline-offset-4 disabled:opacity-50"
+                disabled={deleteReview.isPending}
+                onClick={() => void removeReview()}
+                type="button"
+              >
+                {deleteReview.isPending ? "Deleting..." : "Delete review"}
+              </button>
+            </div>
+          )}
+
+          {isFormOpen && (
+            <form className="mt-4 border border-neutral-200 p-5" onSubmit={submitReview}>
+              <h3 className="text-sm font-semibold text-neutral-950">
+                {ownReview ? "Update your review" : "Write a Review"}
+              </h3>
+              <fieldset className="mt-4">
+                <legend className="text-xs font-medium text-neutral-600">Your rating</legend>
+                <div className="mt-2 flex gap-1">
+                  {Array.from({ length: 5 }, (_, index) => {
+                    const value = index + 1;
+                    return (
+                      <button
+                        aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                        aria-pressed={rating === value}
+                        className={`text-2xl ${value <= rating ? "text-neutral-950" : "text-neutral-300"}`}
+                        key={value}
+                        onClick={() => setRating(value)}
+                        type="button"
+                      >
+                        ★
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <label className="mt-4 block text-xs font-medium text-neutral-600" htmlFor={`review-comment-${productId}`}>
+                Your review
+              </label>
+              <textarea
+                className="mt-2 min-h-28 w-full resize-y border border-neutral-300 bg-white p-3 text-sm outline-none focus:border-neutral-950"
+                id={`review-comment-${productId}`}
+                maxLength={5000}
+                onChange={(event) => setComment(event.target.value)}
+                placeholder="Share your experience with this product"
+                value={comment}
+              />
+              {formError && (
+                <p className="mt-3 text-sm text-red-700" role="alert">{formError}</p>
+              )}
+              <div className="mt-4 flex gap-2">
+                <button
+                  className="min-h-10 bg-neutral-950 px-4 text-sm font-medium text-white disabled:opacity-50"
+                  disabled={isSaving}
+                  type="submit"
+                >
+                  {isSaving ? "Saving..." : "Submit Review"}
+                </button>
+                <button
+                  className="min-h-10 border border-neutral-300 px-4 text-sm font-medium disabled:opacity-50"
+                  disabled={isSaving}
+                  onClick={() => setIsFormOpen(false)}
+                  type="button"
+                >
+                  Cancel
+                </button>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-neutral-500">
+                New and updated reviews are checked before being shown publicly.
+              </p>
+            </form>
+          )}
+        </aside>
+
+        <div className="min-w-0">
+          {reviewsQuery.isError ? (
+            <div className="bg-neutral-50 p-5 text-sm text-neutral-600" role="alert">
+              Could not load reviews: {reviewsQuery.error.message}
+              <button
+                className="ml-2 font-semibold underline underline-offset-2"
+                onClick={() => void reviewsQuery.refetch()}
+                type="button"
+              >
+                Try again
+              </button>
+            </div>
+          ) : reviewsQuery.isLoading ? (
+            <p className="py-8 text-center text-sm text-neutral-500">Loading reviews...</p>
+          ) : (
+            <>
+              {data?.reviews.filter((review) => review.id !== ownReview?.id).length ? (
+                <div className="divide-y divide-neutral-200">
+                  {data.reviews
+                    .filter((review) => review.id !== ownReview?.id)
+                    .map((review) => (
+                      <article className="py-6 first:pt-0" key={review.id}>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <h3 className="text-sm font-semibold text-neutral-950">
+                            {review.reviewer_name}
+                          </h3>
+                          <time className="text-xs text-neutral-500" dateTime={review.created_at}>
+                            {new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" }).format(
+                              new Date(review.created_at.replace(" ", "T")),
+                            )}
+                          </time>
+                        </div>
+                        <div
+                          aria-label={`${review.rating} out of 5 stars`}
+                          className="mt-2 text-sm tracking-wide text-neutral-950"
+                        >
+                          {"★".repeat(review.rating)}
+                          <span className="text-neutral-300">{"★".repeat(5 - review.rating)}</span>
+                        </div>
+                        {review.comment && (
+                          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-600">
+                            {review.comment}
+                          </p>
+                        )}
+                      </article>
+                    ))}
+                </div>
+              ) : (
+                <p className="py-8 text-center text-sm text-neutral-500">
+                  No published reviews yet.
+                </p>
+              )}
+              {data && data.pagination.totalPages > 1 && (
+                <div className="mt-6 flex items-center justify-center gap-4">
+                  <button
+                    className="border border-neutral-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={page <= 1 || reviewsQuery.isFetching}
+                    onClick={() => setPage((current) => current - 1)}
+                    type="button"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-sm text-neutral-600">
+                    Page {data.pagination.page} of {data.pagination.totalPages}
+                  </span>
+                  <button
+                    className="border border-neutral-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={page >= data.pagination.totalPages || reviewsQuery.isFetching}
+                    onClick={() => setPage((current) => current + 1)}
+                    type="button"
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
