@@ -3,7 +3,12 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async rewrites() {
     const apiBaseUrl = process.env.API_BASE_URL?.replace(/\/+$/, "");
-    if (!apiBaseUrl) return [];
+    if (!apiBaseUrl) {
+      if (process.env.VERCEL === "1") {
+        throw new Error("Set API_BASE_URL to the deployed backend origin in Vercel.");
+      }
+      return [];
+    }
 
     return [
       {

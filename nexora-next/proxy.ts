@@ -5,8 +5,9 @@ const protectedApiSecret =
   process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
 const apiBaseUrl = (
   process.env.API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "http://localhost:5000"
+  (process.env.NODE_ENV === "production"
+    ? ""
+    : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000")
 ).replace(/\/$/, "");
 
 function getSetCookieHeaders(headers: Headers) {
@@ -48,6 +49,9 @@ async function verifyAccessToken(token: string): Promise<JWTPayload | null> {
 export async function proxy(request: NextRequest) {
   if (!protectedApiSecret) {
     return NextResponse.redirect(new URL("/auth/login", request.url));
+  }
+  if (!apiBaseUrl) {
+    return new NextResponse("API_BASE_URL is not configured.", { status: 503 });
   }
 
   let token = request.cookies.get("accessToken")?.value;

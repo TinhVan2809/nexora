@@ -12,9 +12,13 @@ export async function requireUserRole(role: UserRole) {
 
   const apiBaseUrl = (
     process.env.API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    "http://localhost:5000"
+    (process.env.NODE_ENV === "production"
+      ? ""
+      : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000")
   ).replace(/\/$/, "");
+  if (!apiBaseUrl) {
+    throw new Error("API_BASE_URL must be configured for production server requests.");
+  }
   const response = await fetch(`${apiBaseUrl}/api/auth/me`, {
     headers: {
       cookie: `accessToken=${encodeURIComponent(accessToken)}`,

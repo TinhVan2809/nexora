@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Banner from "@/components/main/Banner";
 import FeaturedLogo from "@/components/main/FeaturedLogo";
 import NewArrivals from "@/components/main/NewArrivals";
@@ -6,7 +7,13 @@ export default function HomePage() {
   return (
     <>
       <Banner />
-      <NewArrivals />
+      <Suspense
+        fallback={
+          <section aria-busy="true" className="min-h-72 animate-pulse bg-neutral-50" />
+        }
+      >
+        <NewArrivals />
+      </Suspense>
       <FeaturedLogo />
     </>
   );

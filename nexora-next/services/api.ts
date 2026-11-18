@@ -27,13 +27,15 @@ import type {
     UpdateVariantInput,
 } from "@/services/type";
 
+const isProduction = process.env.NODE_ENV === "production";
 const SERVER_API_BASE_URL =
     process.env.API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    "http://localhost:5000";
+    (isProduction
+        ? ""
+        : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000");
 const API_BASE_URL =
-    typeof window !== "undefined" && process.env.NODE_ENV === "production"
-        ? process.env.NEXT_PUBLIC_API_BASE_URL || ""
+    typeof window !== "undefined" && isProduction
+        ? ""
         : SERVER_API_BASE_URL;
 const URL_BASE = `${API_BASE_URL}/api`;
 let refreshPromise: Promise<Response> | undefined;
@@ -59,6 +61,14 @@ async function request<T = unknown>(
     init: RequestInit = {},
     options: { refreshOnUnauthorized?: boolean } = {},
 ): Promise<T> {
+    if (
+        typeof window === "undefined" &&
+        isProduction &&
+        !process.env.API_BASE_URL
+    ) {
+        throw new Error("API_BASE_URL must be configured for production server requests.");
+    }
+
     const requestOptions: RequestInit = {
         ...init,
         credentials: "include",
