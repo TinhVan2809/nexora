@@ -317,7 +317,7 @@ export default function AddVariant({ productId, productName, onClose }: AddVaria
                       Chọn ảnh để tải lên
                     </span>
                     <span className="mt-1 px-4 text-xs text-slate-500">
-                      JPEG, PNG hoặc WebP; tối đa 10 MB
+                      JPEG, PNG hoặc WebP; tối đa 4 MB
                     </span>
                   </>
                 )}

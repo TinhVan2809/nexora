@@ -9,6 +9,17 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 const inputClassName =
   "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200";
 
+function getImageUrl(imageUrl: string) {
+  if (/^https?:\/\//i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  const imageBaseUrl = process.env.NEXT_PUBLIC_IMAGE_URL;
+  return imageBaseUrl
+    ? new URL(imageUrl, `${imageBaseUrl.replace(/\/+$/, "")}/`).toString()
+    : imageUrl;
+}
+
 function optionalNumber(value: string) {
   return value.trim() === "" ? null : Number(value);
 }
@@ -320,7 +331,7 @@ export default function EditVariant({ productId, productName, variant, onClose }
                 ) : variant.image_url ? (
                   <span className="relative block h-52 w-full">
                     <Image
-                      src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${variant.image_url}`}
+                      src={getImageUrl(variant.image_url)}
                       alt={variant.sku}
                       fill
                       className="object-contain p-3"
@@ -333,7 +344,7 @@ export default function EditVariant({ productId, productName, variant, onClose }
                       Chọn ảnh để tải lên
                     </span>
                     <span className="mt-1 px-4 text-xs text-slate-500">
-                      JPEG, PNG hoặc WebP; tối đa 10 MB
+                      JPEG, PNG hoặc WebP; tối đa 4 MB
                     </span>
                   </>
                 )}

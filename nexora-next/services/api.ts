@@ -396,6 +396,21 @@ export const productService = {
     },
 
     updateProductInfo: async (productId: number, input: UpdateProductInfoInput) => {
+        if (input.image) {
+            const formData = new FormData();
+            formData.set("name", input.name);
+            formData.set("category_id", String(input.category_id));
+            formData.set("brand_id", String(input.brand_id));
+            formData.set("description", input.description);
+            if (input.slug) formData.set("slug", input.slug);
+            formData.set("image", input.image);
+
+            return request(`${URL_BASE}/products/${productId}`, {
+                method: "PUT",
+                body: formData,
+            });
+        }
+
         return request(`${URL_BASE}/products/${productId}`, {
             method: "PUT",
             headers: {

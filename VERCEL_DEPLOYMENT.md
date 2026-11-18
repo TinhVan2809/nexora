@@ -23,6 +23,7 @@ Configure these for Production (and Preview if those deployments need access to 
 | `JWT_ACCESS_SECRET` | Strong random secret, at least 32 bytes; use the same value in the frontend project |
 | `JWT_ACCESS_EXPIRY`, `JWT_REFRESH_EXPIRY` | Optional token lifetimes |
 | `REDIS_URL` | Production Redis URL; required for shared rate limits and Socket.IO cross-instance fan-out |
+| `BLOB_READ_WRITE_TOKEN` | Read-write token from a **public** Vercel Blob store connected to the backend project |
 | `COOKIE_DOMAIN` | Leave unset when using the frontend `/api` rewrite |
 
 Set secrets in Vercel project settings only. Do not commit production credentials or `.env` files. Ensure the database accepts connections from Vercel or use private connectivity supported by your plan/provider.
@@ -44,6 +45,9 @@ Set secrets in Vercel project settings only. Do not commit production credential
 
 - Vercel Functions are not persistent servers. The local `npm start` command still starts the traditional HTTP and Socket.IO server; Vercel serves the Express app as a function instead.
 - The backend rewrites `/api/*` to the Express root because Vercel reserves `/api` for function routing; keep this rewrite when changing backend routes.
+- Product image uploads are converted to WebP and stored in Vercel Blob; the resulting public URL is saved in `product_images.image_url`. Create a **public** Blob store from the backend Vercel project's Storage tab and add its `BLOB_READ_WRITE_TOKEN` to the backend project's Production and Preview environments. Do not expose this token to the browser or commit it.
+- The server upload endpoint is limited to 4 MB per image because Vercel Functions have a 4.5 MB request-body limit. Use Vercel Blob client uploads if larger source files are needed.
+- Existing database values such as `/uploads/products/...` point to files on the old server filesystem and will remain broken on Vercel. Re-upload those images through the admin product/variant forms, or migrate the original files to Blob and update the corresponding `product_images.image_url` values.
 - Socket.IO uses Vercel's WebSocket support and requires Fluid Compute/WebSockets enabled for the project. Its function is limited to 300 seconds, so clients reconnect. Configure `REDIS_URL` because sockets and outbox publishers can run on different function instances. The frontend proxies `/socket.io/*` to the backend.
-- Vercel does not persist writes to a function's filesystem, and `express.static()` is not served by Vercel's Express integration. The current product-image middleware writes files under `nexora-node/uploads`; production product image uploads therefore require migration to durable object storage (for example Vercel Blob or S3-compatible storage). Existing local uploads will not automatically appear on the deployed site.
+- Local development continues to serve filesystem images from `nexora-node/uploads`; Vercel serves Blob URLs directly, so `NEXT_PUBLIC_IMAGE_URL` is not required for new product images.
 - After deployment, verify `https://<backend-domain>/api/health`, sign-in/refresh cookies through the frontend domain, image URLs, and the Socket.IO `order.created`/status events.

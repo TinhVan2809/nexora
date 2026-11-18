@@ -389,6 +389,7 @@ export interface UpdateProductInfoInput {
   brand_id: number;
   description: string;
   slug?: string;
+  image?: File | null;
 }
 
 export interface UpdateVariantInput {

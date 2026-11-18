@@ -1,5 +1,6 @@
 import { body, param, validationResult } from 'express-validator';
 import { errorResponse } from '../utils/responseUtils.js';
+import { isProductImageUrl } from '../utils/productImageUrl.js';
 import { cleanupProductImage } from './productImageMiddleware.js';
 
 /**
@@ -78,8 +79,8 @@ export const addProductValidation = [
     .matches(/^[a-zA-Z0-9-]+$/)
     .withMessage('slug chỉ được chứa chữ cái, số và dấu gạch ngang'),
   body('image_url')
-    .matches(/^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i)
-    .withMessage('Ảnh phải là file .webp trong uploads/products'),
+    .custom(isProductImageUrl)
+    .withMessage('Ảnh phải là WebP đã tải lên hệ thống'),
   body('variant')
     .isObject()
     .withMessage('variant phải là một object'),
@@ -194,9 +195,9 @@ export const addVariantValidation = [
     .optional({ values: 'null' })
     .custom((value) => {
       if (value === null || value === undefined || value === '') return true;
-      return /^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i.test(value);
+      return isProductImageUrl(value);
     })
-    .withMessage('Ảnh phải là file .webp trong uploads/products')
+    .withMessage('Ảnh phải là WebP đã tải lên hệ thống')
 ];
 
 export const updateVariantValidation = addVariantValidation;
@@ -224,6 +225,10 @@ export const updateProductInfoValidation = [
     .isLength({ min: 1, max: 280 })
     .matches(/^[a-zA-Z0-9-]+$/)
     .withMessage('slug chỉ được chứa chữ cái, số và dấu gạch ngang'),
+  body('image_url')
+    .optional({ values: 'null' })
+    .custom((value) => value === null || value === '' || isProductImageUrl(value))
+    .withMessage('Ảnh phải là WebP đã tải lên hệ thống'),
 ];
 
 export const productIdValidation = [

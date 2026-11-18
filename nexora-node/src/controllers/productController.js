@@ -9,6 +9,11 @@ class ProductController {
       const options = await ProductService.getProductOptions();
       return successResponse(res, 200, 'Lấy danh mục và thương hiệu thành công', options);
     } catch (error) {
+      try {
+        await cleanupProductImage(req);
+      } catch (cleanupError) {
+        error.cleanupError = cleanupError;
+      }
       return next(error);
     }
   }
@@ -183,6 +188,11 @@ class ProductController {
         productId
       });
     } catch (error) {
+      try {
+        await cleanupProductImage(req);
+      } catch (cleanupError) {
+        error.cleanupError = cleanupError;
+      }
       return next(error);
     }
   }

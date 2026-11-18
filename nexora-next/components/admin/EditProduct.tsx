@@ -2,12 +2,24 @@
 
 import { useGetDetail, useGetProductOptions, useUpdateProductInfo, useDeleteVariant } from "@/hooks/useProduct";
 import type { UpdateProductInfoInput } from "@/services/type";
-import { RiLoader4Line, RiArrowLeftLine, RiDeleteBinLine } from "@remixicon/react";
-import { useState, type FormEvent } from "react";
+import { RiLoader4Line, RiArrowLeftLine, RiDeleteBinLine, RiImageAddLine } from "@remixicon/react";
+import Image from "next/image";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import EditVariant from "./EditVariant";
 
 const inputClassName =
   "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200";
+
+function getImageUrl(imageUrl: string) {
+  if (/^https?:\/\//i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  const imageBaseUrl = process.env.NEXT_PUBLIC_IMAGE_URL;
+  return imageBaseUrl
+    ? new URL(imageUrl, `${imageBaseUrl.replace(/\/+$/, "")}/`).toString()
+    : imageUrl;
+}
 
 interface EditProductProps {
   productId: number;
@@ -28,12 +40,23 @@ export default function EditProduct({ productId, onClose }: EditProductProps) {
     brand_id: "",
     description: "",
   });
+  const [image, setImage] = useState<File | null>(null);
+  const previewUrl = useMemo(
+    () => (image ? URL.createObjectURL(image) : null),
+    [image],
+  );
 
   const [isFormInitialized, setIsFormInitialized] = useState(false);
   const [editingVariantId, setEditingVariantId] = useState<number | null>(null);
   const [deletingVariantId, setDeletingVariantId] = useState<number | null>(null);
   
   const deleteVariant = useDeleteVariant(productId);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   // Initialize form when product data is loaded
   if (product && !isFormInitialized) {
@@ -58,9 +81,12 @@ export default function EditProduct({ productId, onClose }: EditProductProps) {
       category_id: Number(form.category_id),
       brand_id: Number(form.brand_id),
       description: form.description.trim(),
+      image,
     };
 
-    updateProductInfo.mutate(input);
+    updateProductInfo.mutate(input, {
+      onSuccess: () => setImage(null),
+    });
   };
 
   const handleDeleteVariant = () => {
@@ -240,6 +266,41 @@ export default function EditProduct({ productId, onClose }: EditProductProps) {
               />
             </label>
           </div>
+          <label className="mt-4 block max-w-sm text-sm font-medium text-slate-700">
+            Ảnh đại diện sản phẩm
+            <span className="mt-1.5 flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition hover:border-slate-500 hover:bg-slate-100">
+              {previewUrl || product.image_url ? (
+                <span className="relative block h-52 w-full">
+                  <Image
+                    src={
+                      previewUrl ||
+                      (product.image_url ? getImageUrl(product.image_url) : "")
+                    }
+                    alt={product.name}
+                    fill
+                    unoptimized
+                    className="object-contain p-3"
+                  />
+                </span>
+              ) : (
+                <>
+                  <RiImageAddLine size={34} className="text-slate-400" />
+                  <span className="mt-2 text-sm font-semibold text-slate-700">
+                    Chọn ảnh đại diện mới
+                  </span>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={(event) => setImage(event.target.files?.[0] ?? null)}
+              />
+            </span>
+            <span className="mt-1 block text-xs font-normal text-slate-500">
+              JPEG, PNG hoặc WebP; tối đa 4 MB. Ảnh sẽ được chuyển sang WebP.
+            </span>
+          </label>
         </div>
 
         {updateProductInfo.isError && (

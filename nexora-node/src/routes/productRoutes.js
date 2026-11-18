@@ -96,9 +96,10 @@ router.put(
   '/:productId',
   authenticate,
   authorizeAdmin,
+  receiveOptionalProductImage,
   productIdValidation,
   updateProductInfoValidation,
-  handleValidationErrors,
+  handleProductValidationErrors,
   ProductController.updateProductInfo
 );
 router.put(

@@ -1,4 +1,8 @@
 import { pool } from "../config/database.js";
+import {
+  isProductImageUrl,
+  normalizeProductImageUrl,
+} from "../utils/productImageUrl.js";
 
 class ValidationError extends Error {
   constructor(message) {
@@ -584,16 +588,16 @@ class ProductModel {
     }
     if (
       image_url !== null &&
-      !/^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i.test(image_url)
+      !isProductImageUrl(image_url)
     ) {
       throw new ValidationError(
-        "image_url must point to a .webp file in uploads/products",
+        "image_url must be a valid product image URL",
       );
     }
 
     const slug = productData.slug || createProductSlug(name);
     const normalizedImageUrl = image_url
-      ? `/${image_url.replace(/^\/+/, "")}`
+      ? normalizeProductImageUrl(image_url)
       : null;
 
     const connection = await pool.getConnection();
@@ -700,13 +704,13 @@ class ProductModel {
       stock_quantity = 0,
     } = variant;
 
-    if (!/^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i.test(image_url)) {
-      throw new Error(
-        "image_url must point to a .webp file in uploads/products",
+    if (!isProductImageUrl(image_url)) {
+      throw new ValidationError(
+        "image_url must be a valid product image URL",
       );
     }
 
-    const normalizedImageUrl = `/${image_url.replace(/^\/+/, "")}`;
+    const normalizedImageUrl = normalizeProductImageUrl(image_url);
     const connection = await pool.getConnection();
 
     try {
@@ -855,16 +859,16 @@ class ProductModel {
     if (
       image_url !== null &&
       image_url !== undefined &&
-      !/^\/?uploads\/products\/[A-Za-z0-9_-]+\.webp$/i.test(image_url)
+      !isProductImageUrl(image_url)
     ) {
       throw new ValidationError(
-        "image_url must point to a .webp file in uploads/products",
+        "image_url must be a valid product image URL",
       );
     }
 
     const normalizedImageUrl =
       image_url && image_url !== undefined
-        ? `/${image_url.replace(/^\/+/, "")}`
+        ? normalizeProductImageUrl(image_url)
         : null;
 
     const connection = await pool.getConnection();
@@ -958,6 +962,7 @@ class ProductModel {
       brand_id,
       description = null,
       slug: requestedSlug,
+      image_url,
     } = productData;
 
     if (!name || !category_id || !brand_id) {
@@ -965,6 +970,12 @@ class ProductModel {
     }
 
     const slug = requestedSlug || createProductSlug(name);
+    if (image_url && !isProductImageUrl(image_url)) {
+      throw new ValidationError("image_url must be a valid product image URL");
+    }
+    const normalizedImageUrl = image_url
+      ? normalizeProductImageUrl(image_url)
+      : null;
 
     const connection = await pool.getConnection();
     try {
@@ -986,6 +997,33 @@ class ProductModel {
          WHERE id = ?`,
         [category_id, brand_id, name, slug, description, productId],
       );
+
+      if (normalizedImageUrl) {
+        await connection.query(
+          "UPDATE product_images SET is_primary = 0 WHERE product_id = ?",
+          [productId],
+        );
+        const [imageRows] = await connection.query(
+          `SELECT id FROM product_images
+           WHERE product_id = ? AND variant_id IS NULL
+           ORDER BY sort_order ASC, id ASC
+           LIMIT 1 FOR UPDATE`,
+          [productId],
+        );
+
+        if (imageRows.length > 0) {
+          await connection.query(
+            "UPDATE product_images SET image_url = ?, is_primary = 1 WHERE id = ?",
+            [normalizedImageUrl, imageRows[0].id],
+          );
+        } else {
+          await connection.query(
+            `INSERT INTO product_images (product_id, variant_id, image_url, is_primary)
+             VALUES (?, NULL, ?, 1)`,
+            [productId, normalizedImageUrl],
+          );
+        }
+      }
 
       await connection.commit();
       return productId;
@@ -1047,10 +1085,13 @@ class ProductModel {
       );
     }
 
-    const normalizedImageUrl =
-      image_url && image_url !== undefined && image_url !== ""
-        ? `/${image_url.replace(/^\/+/, "")}`
-        : null;
+    if (image_url && !isProductImageUrl(image_url)) {
+      throw new ValidationError("image_url must be a valid product image URL");
+    }
+
+    const normalizedImageUrl = image_url
+      ? normalizeProductImageUrl(image_url)
+      : null;
 
     const connection = await pool.getConnection();
     try {

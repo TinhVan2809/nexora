@@ -1,18 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, unlink } from 'node:fs/promises';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { del, put } from '@vercel/blob';
 import multer from 'multer';
 import sharp from 'sharp';
 import { errorResponse } from '../utils/responseUtils.js';
 
+const maxProductImageSize = 4 * 1024 * 1024;
 const productImagesDirectory = fileURLToPath(
   new URL('../../uploads/products/', import.meta.url)
 );
 const multipartParser = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 10 * 1024 * 1024,
+    fileSize: maxProductImageSize,
     files: 1,
     fields: 20
   },
@@ -27,6 +29,12 @@ const multipartParser = multer({
 }).single('image');
 
 export async function cleanupProductImage(req) {
+  if (req.productBlobUrl) {
+    await del(req.productBlobUrl);
+    req.productBlobUrl = null;
+    req.body.image_url = undefined;
+  }
+
   if (!req.productImagePath) {
     return;
   }
@@ -62,7 +70,7 @@ function receiveProductImageWithOptions(required) {
     multipartParser(req, res, async error => {
       if (error) {
         if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
-          return errorResponse(res, 413, 'Ảnh sản phẩm không được vượt quá 10 MB');
+          return errorResponse(res, 413, 'Ảnh sản phẩm không được vượt quá 4 MB');
         }
         if (error instanceof multer.MulterError) {
           return errorResponse(res, 400, 'Yêu cầu tải ảnh không hợp lệ');
@@ -85,16 +93,35 @@ function receiveProductImageWithOptions(required) {
           return errorResponse(res, 400, 'Không thể đọc ảnh. Vui lòng chọn file ảnh hợp lệ.');
         }
 
-        await mkdir(productImagesDirectory, { recursive: true });
-
         const filename = `${randomUUID()}.webp`;
-        const imagePath = join(productImagesDirectory, filename);
-        req.productImagePath = imagePath;
-        req.body.image_url = `/uploads/products/${filename}`;
-        await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
+        const imageBuffer = await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
           .rotate()
           .webp({ quality: 82 })
-          .toFile(imagePath);
+          .toBuffer();
+
+        if (process.env.VERCEL === '1') {
+          if (!process.env.BLOB_READ_WRITE_TOKEN) {
+            const storageError = new Error(
+              'BLOB_READ_WRITE_TOKEN is required to upload product images on Vercel'
+            );
+            storageError.statusCode = 503;
+            throw storageError;
+          }
+
+          const blob = await put(`products/${filename}`, imageBuffer, {
+            access: 'public',
+            addRandomSuffix: false,
+            contentType: 'image/webp'
+          });
+          req.productBlobUrl = blob.url;
+          req.body.image_url = blob.url;
+        } else {
+          await mkdir(productImagesDirectory, { recursive: true });
+          const imagePath = join(productImagesDirectory, filename);
+          req.productImagePath = imagePath;
+          await writeFile(imagePath, imageBuffer);
+          req.body.image_url = `/uploads/products/${filename}`;
+        }
 
         return next();
       } catch (conversionError) {
