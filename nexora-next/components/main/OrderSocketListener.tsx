@@ -12,10 +12,23 @@ export function OrderSocketListener() {
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    const socket = io(
-      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000",
-      { withCredentials: true, transports: ["websocket", "polling"] },
-    );
+    const socketUrl =
+      process.env.NEXT_PUBLIC_SOCKET_URL ||
+      (process.env.NODE_ENV === "production"
+        ? window.location.origin
+        : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000");
+    const socket = io(socketUrl, {
+      withCredentials: true,
+      path:
+        process.env.NEXT_PUBLIC_SOCKET_PATH ||
+        (process.env.NODE_ENV === "production"
+          ? "/api/socket-io/socket.io"
+          : "/socket.io"),
+      transports:
+        process.env.NODE_ENV === "production"
+          ? ["websocket"]
+          : ["websocket", "polling"],
+    });
     const refreshOrders = () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["order"] });

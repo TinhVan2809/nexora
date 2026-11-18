@@ -5,6 +5,10 @@ dotenv.config();
 
 // Kiểm tra xem có phải TiDB Cloud không (dựa vào host)
 const isTiDBCloud = process.env.DB_HOST?.includes('tidbcloud.com');
+const configuredConnectionLimit = Number.parseInt(process.env.DB_CONNECTION_LIMIT || '', 10);
+const connectionLimit = Number.isInteger(configuredConnectionLimit)
+  ? Math.min(Math.max(configuredConnectionLimit, 1), 10)
+  : 10;
 
 // Cấu hình SSL cho TiDB Cloud
 const sslConfig = isTiDBCloud ? {
@@ -22,7 +26,7 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'nexora_db',
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit,
   queueLimit: 0,
   enableKeepAlive: true,
   keepAliveInitialDelay: 0,

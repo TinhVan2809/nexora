@@ -40,12 +40,16 @@ redisClient.on('error', (err) => {
   console.warn('✗ Redis client error:', err.message);
 });
 
-// Tự động kết nối tới Redis
-(async () => {
-  try {
-    await redisClient.connect();
-  } catch (err) {
-    console.warn('Could not connect to Redis server:', err.message);
-    console.warn('Rate limiter will fallback to MemoryStore.');
-  }
-})();
+// Avoid retrying a non-existent localhost Redis service in production serverless functions.
+if (process.env.REDIS_URL || process.env.REDIS_HOST || isDev) {
+  (async () => {
+    try {
+      await redisClient.connect();
+    } catch (err) {
+      console.warn('Could not connect to Redis server:', err.message);
+      console.warn('Rate limiter will fallback to MemoryStore.');
+    }
+  })();
+} else {
+  console.warn('REDIS_URL is not configured; rate limits use per-instance memory storage.');
+}

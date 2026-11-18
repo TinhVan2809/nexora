@@ -27,15 +27,24 @@ import type {
     UpdateVariantInput,
 } from "@/services/type";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+const SERVER_API_BASE_URL =
+    process.env.API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    "http://localhost:5000";
+const API_BASE_URL =
+    typeof window !== "undefined" && process.env.NODE_ENV === "production"
+        ? process.env.NEXT_PUBLIC_API_BASE_URL || ""
+        : SERVER_API_BASE_URL;
 const URL_BASE = `${API_BASE_URL}/api`;
 let refreshPromise: Promise<Response> | undefined;
 
-export const IMAGE_BASE_URL = process.env.NEXT_PUBLIC_IMAGE_URL || "http://localhost:5000/uploads/products/";
+export const IMAGE_BASE_URL =
+    process.env.NEXT_PUBLIC_IMAGE_URL ||
+    (process.env.NODE_ENV === "production" ? "" : "http://localhost:5000/uploads/products/");
 
 function refreshSession() {
     if (!refreshPromise) {
-        refreshPromise = fetch(`${API_BASE_URL}/api/auth/refresh`, {
+        refreshPromise = fetch(`${URL_BASE}/auth/refresh`, {
             method: "POST",
             credentials: "include",
         }).finally(() => {
