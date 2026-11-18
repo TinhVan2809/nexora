@@ -3,11 +3,16 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const protectedApiSecret =
   process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+const configuredApiBaseUrl =
+  process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
 const apiBaseUrl = (
-  process.env.API_BASE_URL ||
-  (process.env.NODE_ENV === "production"
-    ? ""
-    : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000")
+  configuredApiBaseUrl
+    ? (/^https?:\/\//i.test(configuredApiBaseUrl)
+        ? configuredApiBaseUrl
+        : `https://${configuredApiBaseUrl}`)
+    : process.env.NODE_ENV === "production"
+      ? ""
+      : "http://localhost:5000"
 ).replace(/\/$/, "");
 
 function getSetCookieHeaders(headers: Headers) {

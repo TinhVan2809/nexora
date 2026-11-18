@@ -3,9 +3,14 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createAdapter } from '@socket.io/redis-adapter';
+import { createClient } from 'redis';
 import routes from './routes/index.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorMiddleware.js';
+import { createSocketServer } from './socket/socketServer.js';
+import { startOrderOutboxPublisher } from './services/orderOutboxService.js';
 
 dotenv.config();
 
@@ -59,4 +64,44 @@ app.get('/', (_req, res) => {
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-export default app;
+const httpServer = createServer(app);
+const io = createSocketServer(httpServer, allowedOrigins);
+let stopOutboxPublisher;
+
+export function startRealtimePublisher() {
+  if (!stopOutboxPublisher) {
+    stopOutboxPublisher = startOrderOutboxPublisher(io);
+  }
+}
+
+if (process.env.VERCEL === '1') {
+  let redisAdapterPromise;
+  io.use(async (_socket, next) => {
+    if (!process.env.REDIS_URL) {
+      console.error('REDIS_URL is required for cross-instance Socket.IO notifications.');
+      return next();
+    }
+
+    try {
+      if (!redisAdapterPromise) {
+        const pubClient = createClient({ url: process.env.REDIS_URL });
+        const subClient = pubClient.duplicate();
+        pubClient.on('error', error => console.error('Socket.IO Redis publisher error:', error));
+        subClient.on('error', error => console.error('Socket.IO Redis subscriber error:', error));
+        redisAdapterPromise = Promise.all([
+          pubClient.connect(),
+          subClient.connect()
+        ]).then(() => io.adapter(createAdapter(pubClient, subClient)));
+      }
+      await redisAdapterPromise;
+      return next();
+    } catch (error) {
+      redisAdapterPromise = undefined;
+      return next(error);
+    }
+  });
+  io.on('connection', startRealtimePublisher);
+}
+
+export { app, httpServer, io };
+export default httpServer;

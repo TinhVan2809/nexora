@@ -21,9 +21,7 @@ export function OrderSocketListener() {
       withCredentials: true,
       path:
         process.env.NEXT_PUBLIC_SOCKET_PATH ||
-        (process.env.NODE_ENV === "production"
-          ? "/api/socket-io/socket.io"
-          : "/socket.io"),
+        "/socket.io",
       transports:
         process.env.NODE_ENV === "production"
           ? ["websocket"]

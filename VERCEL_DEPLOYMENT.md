@@ -3,7 +3,7 @@
 Deploy the frontend and backend as **two Vercel projects** from this repository:
 
 1. Import the Git repository into Vercel and set the Root Directory to `nexora-node`.
-2. Add the backend environment variables below, then deploy. Vercel detects the exported Express app in `src/server.js`; `api/socket-io.js` serves the Socket.IO endpoint.
+2. Add the backend environment variables below, then deploy. Vercel detects the HTTP server exported from `src/server.js`; the Express API and Socket.IO endpoint share that server.
 3. Create a second Vercel project from the same repository with Root Directory `nexora-next`.
 4. Set the frontend environment variables below and deploy.
 5. Add the final frontend production URL to the backend `CLIENT_URL`, and redeploy the backend if that value changes.
@@ -43,6 +43,6 @@ Set secrets in Vercel project settings only. Do not commit production credential
 ## Production data and realtime notes
 
 - Vercel Functions are not persistent servers. The local `npm start` command still starts the traditional HTTP and Socket.IO server; Vercel serves the Express app as a function instead.
-- Socket.IO uses Vercel's WebSocket support and requires Fluid Compute/WebSockets enabled for the project. Its function is limited to 300 seconds, so clients reconnect. Configure `REDIS_URL` because sockets and outbox publishers can run on different function instances.
+- Socket.IO uses Vercel's WebSocket support and requires Fluid Compute/WebSockets enabled for the project. Its function is limited to 300 seconds, so clients reconnect. Configure `REDIS_URL` because sockets and outbox publishers can run on different function instances. The frontend proxies `/socket.io/*` to the backend.
 - Vercel does not persist writes to a function's filesystem, and `express.static()` is not served by Vercel's Express integration. The current product-image middleware writes files under `nexora-node/uploads`; production product image uploads therefore require migration to durable object storage (for example Vercel Blob or S3-compatible storage). Existing local uploads will not automatically appear on the deployed site.
 - After deployment, verify `https://<backend-domain>/api/health`, sign-in/refresh cookies through the frontend domain, image URLs, and the Socket.IO `order.created`/status events.

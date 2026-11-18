@@ -10,11 +10,16 @@ export async function requireUserRole(role: UserRole) {
     redirect("/auth/login");
   }
 
+  const configuredApiBaseUrl =
+    process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
   const apiBaseUrl = (
-    process.env.API_BASE_URL ||
-    (process.env.NODE_ENV === "production"
-      ? ""
-      : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000")
+    configuredApiBaseUrl
+      ? (/^https?:\/\//i.test(configuredApiBaseUrl)
+          ? configuredApiBaseUrl
+          : `https://${configuredApiBaseUrl}`)
+      : process.env.NODE_ENV === "production"
+        ? ""
+        : "http://localhost:5000"
   ).replace(/\/$/, "");
   if (!apiBaseUrl) {
     throw new Error("API_BASE_URL must be configured for production server requests.");

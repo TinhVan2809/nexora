@@ -28,8 +28,14 @@ import type {
 } from "@/services/type";
 
 const isProduction = process.env.NODE_ENV === "production";
+const configuredServerApiBaseUrl =
+    process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL;
 const SERVER_API_BASE_URL =
-    process.env.API_BASE_URL ||
+    (configuredServerApiBaseUrl
+        ? (/^https?:\/\//i.test(configuredServerApiBaseUrl)
+            ? configuredServerApiBaseUrl
+            : `https://${configuredServerApiBaseUrl}`)
+        : "") ||
     (isProduction
         ? ""
         : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000");
