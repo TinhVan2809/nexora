@@ -128,10 +128,16 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/auth/login", request.url));
   }
 
-  if (
-    request.nextUrl.pathname.startsWith("/dashboard") &&
-    payload.role !== "admin"
-  ) {
+  const isAdminRoute = [
+    "/dashboard",
+    "/products-management",
+    "/orders-management",
+  ].some(
+    (path) =>
+      request.nextUrl.pathname === path ||
+      request.nextUrl.pathname.startsWith(`${path}/`),
+  );
+  if (isAdminRoute && payload.role !== "admin") {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
@@ -149,5 +155,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/products-management/:path*",
+    "/orders-management/:path*",
+  ],
 };
