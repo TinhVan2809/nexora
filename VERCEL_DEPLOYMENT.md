@@ -43,6 +43,7 @@ Set secrets in Vercel project settings only. Do not commit production credential
 ## Production data and realtime notes
 
 - Vercel Functions are not persistent servers. The local `npm start` command still starts the traditional HTTP and Socket.IO server; Vercel serves the Express app as a function instead.
+- The backend rewrites `/api/*` to the Express root because Vercel reserves `/api` for function routing; keep this rewrite when changing backend routes.
 - Socket.IO uses Vercel's WebSocket support and requires Fluid Compute/WebSockets enabled for the project. Its function is limited to 300 seconds, so clients reconnect. Configure `REDIS_URL` because sockets and outbox publishers can run on different function instances. The frontend proxies `/socket.io/*` to the backend.
 - Vercel does not persist writes to a function's filesystem, and `express.static()` is not served by Vercel's Express integration. The current product-image middleware writes files under `nexora-node/uploads`; production product image uploads therefore require migration to durable object storage (for example Vercel Blob or S3-compatible storage). Existing local uploads will not automatically appear on the deployed site.
 - After deployment, verify `https://<backend-domain>/api/health`, sign-in/refresh cookies through the frontend domain, image URLs, and the Socket.IO `order.created`/status events.

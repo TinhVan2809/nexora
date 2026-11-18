@@ -4,12 +4,14 @@ import ProductCard from "./ProductCard";
 
 export default async function NewArrivals() {
   let products: Product[] = [];
+  let loadFailed = false;
 
   try {
     const response = await productService.getNewProducts();
     products = response?.data?.products ?? [];
-  } catch (_err) {
-    console.error("Failed to load new arrivals:", _err);
+  } catch (error) {
+    loadFailed = true;
+    console.error("Failed to load new arrivals:", error);
   }
 
   return (
@@ -26,9 +28,19 @@ export default async function NewArrivals() {
         </div>
         <div className="w-full px-10 flex justify-center">
           <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 w-full">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {loadFailed ? (
+              <p className="col-span-full py-8 text-center text-sm text-neutral-500" role="status">
+                Không thể tải sản phẩm lúc này. Vui lòng thử lại sau.
+              </p>
+            ) : products.length ? (
+              products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))
+            ) : (
+              <p className="col-span-full py-8 text-center text-sm text-neutral-500">
+                Hiện chưa có sản phẩm mới.
+              </p>
+            )}
           </div>
         </div>
       </section>

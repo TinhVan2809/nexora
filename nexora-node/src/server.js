@@ -52,7 +52,11 @@ if (process.env.NODE_ENV === 'development') {
   });
 }
 
-app.use('/api', routes);
+if (process.env.VERCEL === '1') {
+  app.use(routes);
+} else {
+  app.use('/api', routes);
+}
 
 app.get('/', (_req, res) => {
   res.json({
