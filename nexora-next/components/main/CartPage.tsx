@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useGetCartItems, useRemoveCartItem } from "@/hooks/useProduct";
-import { IMAGE_BASE_URL } from "@/services/api";
+import { resolveImageUrl } from "@/services/api";
 import {
   RiDeleteBinLine,
   RiImageLine,
@@ -17,11 +17,6 @@ const currencyFormatter = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
   maximumFractionDigits: 0,
 });
-
-function getImageUrl(imageUrl: string) {
-  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
-  return new URL(imageUrl, IMAGE_BASE_URL).toString();
-}
 
 export default function CartPage() {
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
@@ -142,7 +137,7 @@ export default function CartPage() {
                   >
                     {item.image_url ? (
                       <Image
-                        src={getImageUrl(item.image_url)}
+                        src={resolveImageUrl(item.image_url)}
                         alt={item.product_name}
                         fill
                         sizes="128px"

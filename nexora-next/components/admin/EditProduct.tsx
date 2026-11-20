@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetDetail, useGetProductOptions, useUpdateProductInfo, useDeleteVariant } from "@/hooks/useProduct";
+import { resolveImageUrl } from "@/services/api";
 import type { UpdateProductInfoInput } from "@/services/type";
 import { RiLoader4Line, RiArrowLeftLine, RiDeleteBinLine, RiImageAddLine } from "@remixicon/react";
 import Image from "next/image";
@@ -9,17 +10,6 @@ import EditVariant from "./EditVariant";
 
 const inputClassName =
   "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200";
-
-function getImageUrl(imageUrl: string) {
-  if (/^https?:\/\//i.test(imageUrl)) {
-    return imageUrl;
-  }
-
-  const imageBaseUrl = process.env.NEXT_PUBLIC_IMAGE_URL;
-  return imageBaseUrl
-    ? new URL(imageUrl, `${imageBaseUrl.replace(/\/+$/, "")}/`).toString()
-    : imageUrl;
-}
 
 interface EditProductProps {
   productId: number;
@@ -274,7 +264,7 @@ export default function EditProduct({ productId, onClose }: EditProductProps) {
                   <Image
                     src={
                       previewUrl ||
-                      (product.image_url ? getImageUrl(product.image_url) : "")
+                      (product.image_url ? resolveImageUrl(product.image_url) : "")
                     }
                     alt={product.name}
                     fill

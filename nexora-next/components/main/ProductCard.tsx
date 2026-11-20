@@ -2,7 +2,7 @@
 
 import { Product } from "@/services/type";
 import Image from "next/image";
-import { IMAGE_BASE_URL } from "@/services/api";
+import { resolveImageUrl } from "@/services/api";
 import { useRouter } from "next/navigation";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -16,9 +16,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <div className="relative w-full aspect-square rounded-lg overflow-hidden mb-3">
                 {product.image_url ? (
                     <Image
-                        src={product.image_url.startsWith("http")
-                            ? product.image_url
-                            : `${IMAGE_BASE_URL.replace(/\/$/, "")}/${product.image_url.replace(/^\//, "")}`}
+                        src={resolveImageUrl(product.image_url)}
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         loading="eager"

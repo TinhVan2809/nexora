@@ -1,7 +1,7 @@
 "use client";
 
 import { useGetList, useDeleteProduct } from "@/hooks/useProduct";
-import { IMAGE_BASE_URL } from "@/services/api";
+import { resolveImageUrl } from "@/services/api";
 import type { Product } from "@/services/type";
 import { RiArrowLeftSLine, RiArrowRightSLine, RiImageLine, RiAddLine } from "@remixicon/react";
 import Image from "next/image";
@@ -18,16 +18,6 @@ const currencyFormatter = new Intl.NumberFormat("vi-VN", {
 
 function formatPrice(price: number | string) {
   return currencyFormatter.format(Number(price));
-}
-
-function getImageUrl(imageUrl: string) {
-  if (/^https?:\/\//i.test(imageUrl)) {
-    return imageUrl;
-  }
-  if (imageUrl.startsWith("/")) {
-    return new URL(imageUrl, IMAGE_BASE_URL).toString();
-  }
-  return `${IMAGE_BASE_URL.replace(/\/+$/, "")}/${imageUrl.replace(/^\/+/, "")}`;
 }
 
 function Card({ 
@@ -50,7 +40,7 @@ function Card({
       <div className="relative aspect-square overflow-hidden bg-slate-50">
         {product.image_url ? (
           <Image
-            src={getImageUrl(product.image_url)}
+            src={resolveImageUrl(product.image_url)}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, (max-width: 1280px) 30vw, 240px"

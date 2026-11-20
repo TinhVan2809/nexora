@@ -3,16 +3,17 @@ import ProductPurchasePanel from "@/components/main/ProductPurchasePanel";
 import RelatedProducts from "@/components/main/RelatedProducts";
 import { productService } from "@/services/api";
 import type { ProductDetailResponse } from "@/services/type";
+import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
-export const instant = false;
-
-export default async function Detail({
+async function ProductDetail({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const { id } = await params;
   const productId = Number(id);
   if (!Number.isSafeInteger(productId) || productId < 1) {
@@ -53,5 +54,25 @@ export default async function Detail({
       <DetailShell product={product}/>
       <RelatedProducts productId={productId} />
     </>
+  );
+}
+
+export default function Detail({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main
+          className="mx-auto min-h-96 max-w-6xl animate-pulse px-4 py-12 sm:px-6"
+          aria-busy="true"
+          aria-label="Đang tải thông tin sản phẩm"
+        />
+      }
+    >
+      <ProductDetail params={params} />
+    </Suspense>
   );
 }

@@ -46,9 +46,24 @@ const API_BASE_URL =
 const URL_BASE = `${API_BASE_URL}/api`;
 let refreshPromise: Promise<Response> | undefined;
 
-export const IMAGE_BASE_URL =
+const configuredImageBaseUrl =
     process.env.NEXT_PUBLIC_IMAGE_URL ||
-    (process.env.NODE_ENV === "production" ? "" : "http://localhost:5000/uploads/products/");
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.API_BASE_URL;
+
+export const IMAGE_BASE_URL = configuredImageBaseUrl
+    ? (/^https?:\/\//i.test(configuredImageBaseUrl)
+        ? configuredImageBaseUrl
+        : `https://${configuredImageBaseUrl}`).replace(/\/+$/, "")
+    : (isProduction ? "" : "http://localhost:5000");
+
+export function resolveImageUrl(imageUrl: string) {
+    if (/^https?:\/\//i.test(imageUrl) || !IMAGE_BASE_URL) {
+        return imageUrl;
+    }
+
+    return new URL(imageUrl, `${IMAGE_BASE_URL}/`).toString();
+}
 
 function refreshSession() {
     if (!refreshPromise) {

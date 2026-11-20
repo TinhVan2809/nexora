@@ -1,7 +1,7 @@
 "use client";
 
 import { useAddCartItem } from "@/hooks/useProduct";
-import { IMAGE_BASE_URL } from "@/services/api";
+import { resolveImageUrl } from "@/services/api";
 import type {
   ProductColorOption,
   ProductDetailResponse,
@@ -31,13 +31,6 @@ const currencyFormatter = new Intl.NumberFormat("vi-VN", {
 
 function formatPrice(price: number) {
   return currencyFormatter.format(price);
-}
-
-function getImageUrl(imageUrl: string) {
-  if (/^https?:\/\//i.test(imageUrl)) {
-    return imageUrl;
-  }
-  return new URL(imageUrl, IMAGE_BASE_URL).toString();
 }
 
 function getStorageRamKey(
@@ -226,7 +219,7 @@ export default function ProductPurchasePanel({
             {imageUrl ? (
               <Image
                 key={imageUrl}
-                src={getImageUrl(imageUrl)}
+                src={resolveImageUrl(imageUrl)}
                 alt={`${product.name}${selectedVariant?.color ? ` - ${selectedVariant.color}` : ""}`}
                 fill
                 priority
