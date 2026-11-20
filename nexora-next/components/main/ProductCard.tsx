@@ -10,7 +10,7 @@ export default function ProductCard({ product }: { product: Product }) {
     
     return (
         <div 
-            className="cursor-pointer transition hover:opacity-90 h-78 w-45" 
+            className="h-full w-full max-w-[11.25rem] cursor-pointer transition hover:opacity-90"
             onClick={() => router.push(`/${product.id}`)}
         >
             <div className="relative w-full aspect-square rounded-lg overflow-hidden mb-3">
@@ -30,14 +30,14 @@ export default function ProductCard({ product }: { product: Product }) {
                 )}
             </div>
             <div className="flex flex-col gap-1">
-                <p className="text-[10px] uppercase opacity-50 tracking-wide mb-3 text-center">
+                <p className="sm:text-[10px] text-[8px] uppercase opacity-50 tracking-wide mb-3 text-center">
                     {product?.brand_name}
                 </p>
-                <p className="text-sm text-center font-medium text-slate-900 line-clamp-2 mb-2">
+                <p className="sm:text-sm text-xs text-center font-medium text-slate-900 line-clamp-2 mb-2">
                     {product?.name}
                 </p>
-                <div className="flex items-center gap-2 justify-center">
-                    <p className="text-sm font-bold text-slate-900">
+                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+                    <p className="text-xs font-bold text-slate-900 sm:text-sm">
                         {new Intl.NumberFormat("vi-VN", {
                             style: "currency",
                             currency: "VND",
@@ -45,7 +45,7 @@ export default function ProductCard({ product }: { product: Product }) {
                         }).format(Number(product?.price))}
                     </p>
                     {product?.compare_at_price && Number(product.compare_at_price) > Number(product.price) && (
-                        <p className="text-xs line-through text-slate-400">
+                        <p className="text-[10px] line-through text-slate-400 sm:text-xs">
                             {new Intl.NumberFormat("vi-VN", {
                                 style: "currency",
                                 currency: "VND",

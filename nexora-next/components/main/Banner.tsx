@@ -1,7 +1,7 @@
 import Image from "next/image";
 export default function Banner() {
   return (
-    <div className="relative bg-black">
+    <div className="hidden sm:block relative bg-black">
       <div className="relative w-full h-150">
         <Image
           src={"share-en.png"}
@@ -16,7 +16,7 @@ export default function Banner() {
           <p className="color-primary-y text-xs underline -underline-offset-13">
             NEXORA PERFORMANCE SERIES
           </p>
-          <p className="text-6xl flex flex-col text-white font-bold">
+          <p className="sm:text-6xl text-3xl flex flex-col text-white font-bold">
             Power your <span className="text-[#b13fe6]">next move.</span>
           </p>
           <p className="text-white">
@@ -24,8 +24,8 @@ export default function Banner() {
             compete.
           </p>
         </div>
-        <div className="flex gap-4 mt-5">
-          <button className="flex gap-2 justify-center items-center w-50 py-3 rounded-[60px] bg-[#b423ed] text-white text-sm transition-all duration-200 hover:bg-[#6e1aae]">
+        <div className="flex gap-4 mt-5 flex-col sm:flex-wrap">
+          <button className="flex gap-2 justify-center items-center w-50 w-30 py-3 rounded-[60px] bg-[#b423ed] text-white text-sm transition-all duration-200 hover:bg-[#6e1aae]">
             Shop performance
           </button>
           <button className="w-50 py-3 rounded-[60px] bg-white text-black text-sm transition-all duration-200 hover:bg-stone-800 hover:text-white">

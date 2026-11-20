@@ -45,7 +45,7 @@ export default function Register() {
     return (
         <div className="flex w-full">
             <aside className="max-w-107.5 bg-[#101820] hidden lg:block">
-                <div className="p-15">
+                <div className="md:p-15 p-5">
                     <span className="text-xs font-semibold color-primary-y ">NEXORA MEMBERSHIP</span>
                     <p className="text-4xl text-white">Better technology. <span className="color-primary-y">Closer to you.</span></p>
                     <span className="text-white/50 text-xs">Save your devices, track every order, and get support from people who know the products.</span>
@@ -53,14 +53,14 @@ export default function Register() {
             </aside>
             <section className="flex flex-col flex-1">
                 <header className="flex justify-end items-center px-15 py-5 gap-8 shadow-sm">
-                    <span className="text-sm text-gray-500">Đã có tài khoản? <Link href={"/auth/login"} className="font-bold underline underline-offset-4">Đăng nhập</Link></span>
-                    <span className="flex text-sm items-center gap-1 cursor-pointer font-semibold"><RiArrowLeftLongLine size={18} /> Trở về cửa hàng</span>
+                    <span className="sm:text-sm text-xs text-gray-500">Đã có tài khoản? <Link href={"/auth/login"} className="font-bold underline underline-offset-4">Đăng nhập</Link></span>
+                    <Link href={"/"} className="flex sm:text-sm text-xs items-center gap-1 cursor-pointer font-semibold"><RiArrowLeftLongLine size={18} /> Trở về cửa hàng</Link>
                 </header>
-                <form className="bg-[#f4f5f6] py-13.75 px-50" onSubmit={handeRegister}>
+                <form className="md:py-13.75 md:px-50 py-3 px-10" onSubmit={handeRegister}>
                     <div className="flex flex-col gap-3 mb-5">
                         <span className="text-xs text-black/50">JOIN NEXORA</span>
                         <h2 className="text-5xl">Tạo tài khoản.</h2>
-                        <span className="text-sm text-black/50">Cách tốt hơn để mua sắm các sản phẩm công nghệ bạn yêu thích.</span>
+                        <span className="sm:ext-sm text-xs text-black/50">Cách tốt hơn để mua sắm các sản phẩm công nghệ bạn yêu thích.</span>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <label className="flex flex-col gap-1 text-xs font-semibold">

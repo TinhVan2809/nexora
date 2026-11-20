@@ -112,16 +112,16 @@ function VariantDetails({ variant }: { variant: ProductVariant }) {
   ].filter((item): item is [string, string] => Boolean(item));
 
   return (
-    <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
+    <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-3 rounded-xl bg-slate-50 p-4 min-[420px]:grid-cols-2 sm:grid-cols-3">
       {specifications.map(([label, value]) => (
-        <div key={label}>
+        <div className="min-w-0" key={label}>
           <dt className="text-xs text-slate-500">{label}</dt>
-          <dd className="mt-0.5 text-sm font-medium text-slate-800">{value}</dd>
+          <dd className="mt-0.5 break-words text-sm font-medium text-slate-800">{value}</dd>
         </div>
       ))}
-      <div>
+      <div className="min-w-0">
         <dt className="text-xs text-slate-500">SKU</dt>
-        <dd className="mt-0.5 text-sm font-medium text-slate-800">
+        <dd className="mt-0.5 break-words text-sm font-medium text-slate-800">
           {variant.sku}
         </dd>
       </div>
@@ -204,9 +204,9 @@ export default function ProductPurchasePanel({
   };
 
   return (
-    <main className="min-h-screen ">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500">
+    <main className="min-h-screen">
+      <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <nav aria-label="Breadcrumb" className="mb-4 truncate text-sm text-slate-500 sm:mb-6">
           <Link href="/" className="transition hover:text-slate-900">
             Nexora
           </Link>
@@ -214,8 +214,8 @@ export default function ProductPurchasePanel({
           <span className="text-slate-800">{product.name}</span>
         </nav>
 
-        <section className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <div className="relative aspect-square overflow-hidden rounded-2xl ">
+        <section className="grid min-w-0 gap-5 sm:gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-slate-50 sm:rounded-2xl lg:sticky lg:top-24">
             {imageUrl ? (
               <Image
                 key={imageUrl}
@@ -224,7 +224,7 @@ export default function ProductPurchasePanel({
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-contain p-6 sm:p-10"
+                className="object-contain p-3 sm:p-8 lg:p-10"
               />
             ) : (
               <div className="flex h-full items-center justify-center text-slate-300">
@@ -238,9 +238,9 @@ export default function ProductPurchasePanel({
             )}
           </div>
 
-          <div className="flex flex-col">
-            <div className="relative mb-7.5 flex h-9.5 items-center overflow-hidden bg-[#111]">
-              <div className="flex animate-marquee-fast whitespace-nowrap text-[9px] font-black uppercase tracking-[0.16em] text-white">
+          <div className="min-w-0 flex flex-col">
+            <div className="relative mb-5 flex h-8 items-center overflow-hidden bg-[#111] sm:mb-7 sm:h-9.5">
+              <div className="flex animate-marquee-fast whitespace-nowrap text-[8px] font-black uppercase tracking-[0.12em] text-white sm:text-[9px] sm:tracking-[0.16em]">
                 {/* Duplicate content để tạo vòng lặp liền mạch */}
                 <span className="inline-block">
                   LIMITED-TIME OFFER&nbsp; ✦ &nbsp;FREE EXPRESS SHIPPING&nbsp; ✦
@@ -252,22 +252,22 @@ export default function ProductPurchasePanel({
                 </span>
               </div>
             </div>
-            <div className="flex justify-between">
+            <div className="flex items-center justify-between gap-3">
               <p className="text-[10px] uppercase tracking-[0.14em] text-[#555555]">
                 NEXORA / {product.branch}
               </p>
-              <p className="text-[#555] text-[10px] py-1 px-1.5 font-semibold border w-fit">
+              <p className="w-fit shrink-0 border px-1.5 py-1 text-[10px] font-semibold text-[#555]">
                 NEW RELEASE
               </p>
             </div>
-            <h1 className="mt-2 sm:text-[34px] tracking-tight text-[#111111] text-xl flex flex-col font-manrope font-medium">
+            <h1 className="mt-2 flex flex-col text-2xl font-medium tracking-tight text-[#111111] font-manrope sm:text-3xl lg:text-[34px]">
               {product.name}
-              <span className="text-sm text-[#626262c9] mt-1">
+              <span className="mt-1 text-sm text-[#626262c9] sm:text-base">
                 Powerful performance. Precision engineering.
               </span>
             </h1>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm justify-between">
+            <div className="mt-4 flex flex-wrap items-center justify-start gap-x-4 gap-y-2 text-sm">
 
               {product.average_rating > 0 && (
                 <span className="font-semibold">
@@ -281,10 +281,10 @@ export default function ProductPurchasePanel({
               <p className="text-[#666] underline underline-offset-2 cursor-pointer">Write a review</p>
             </div>
 
-            <div className="mt-6 rounded-2xl">
+            <div className="mt-5 rounded-2xl sm:mt-6">
               <div className="flex flex-wrap items-baseline gap-3">
                 {price !== null ? (
-                  <span className="text-[31px] font-bold text-slate-900 font-manrope">
+                  <span className="text-2xl font-bold text-slate-900 font-manrope sm:text-[31px]">
                     {formatPrice(price)}
                   </span>
                 ) : (
@@ -315,14 +315,14 @@ export default function ProductPurchasePanel({
                 </p>
               )}
 
-              <span className="font-medium text-[#666] flex mt-5">
+              <span className="mt-4 flex font-medium text-[#666] sm:mt-5">
                 {product.stock_quantity > 0
                   ? <span className="flex items-center gap-1 font-bold text-sm"><RiCheckboxBlankCircleFill size={10} color="green" /> In stock - <span className="font-medium text-[#888]">Inventory {product.stock_quantity}</span></span>
                   : "Tạm hết hàng"}
               </span>
 
               {product.variant_options.colors.length > 0 && (
-                <fieldset className="mt-6 border-t border-[#e5e5e2] pt-4">
+                <fieldset className="mt-5 border-t border-[#e5e5e2] pt-4 sm:mt-6">
                   <span className="text-[#111111] text-xs font-semibold">Color</span>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {product.variant_options.colors.map((option) => {
@@ -355,9 +355,9 @@ export default function ProductPurchasePanel({
               )}
 
               {product.variant_options.storage_ram.length > 0 && (
-                <fieldset className="mt-7">
+                <fieldset className="mt-6 sm:mt-7">
                   <p className="text-[#111111] text-xs font-semibold">Stogare + Memory</p>
-                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="mt-3 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:grid-cols-3">
                     {product.variant_options.storage_ram.map((option) => {
                       const optionKey = getStorageRamKey(option);
                       const isSelected = selectedStorageRam === optionKey;
@@ -375,19 +375,19 @@ export default function ProductPurchasePanel({
                           disabled={!option.in_stock}
                           aria-pressed={isSelected}
                           onClick={() => selectStorageRam(option)}
-                          className={` border px-3 py-2.5 transition font-semibold ${isSelected
+                          className={`min-w-0 border px-2 py-2.5 font-semibold transition sm:px-3 ${isSelected
                             ? "bg-[#171717] text-white"
                             : "border-slate-200 hover:border-slate-400"
                             } disabled:cursor-not-allowed disabled:opacity-40 `}
                         >
                           <div className="flex gap-1 items-center justify-center">
-                            <span className="text-xs">
+                            <span className="text-[11px] sm:text-xs">
                               {option.storage_gb !== null
                                 ? `${option.storage_gb} GB`
                                 : "Default"}
                             </span>
                             <span>+</span>
-                            <span className="text-xs">
+                            <span className="text-[11px] sm:text-xs">
                               {option.ram_gb !== null
                                 ? `${option.ram_gb} GB`
                                 : "—"}
@@ -405,31 +405,31 @@ export default function ProductPurchasePanel({
                 </fieldset>
               )}
 
-              <div className="flex mt-6.25 mb-2.25">
-                <p className="text-[#5f5f5f] text-sm flex flex-col gap-3">{product.description} <span className="underline underline-offset-2 text-black text-xs font-bold cursor-pointer">View all description</span></p>
+              <div className="mb-2 mt-5 flex sm:mt-6">
+                <p className="flex flex-col gap-3 text-sm leading-6 text-[#5f5f5f]">{product.description} <span className="cursor-pointer text-xs font-bold text-black underline underline-offset-2">View all description</span></p>
               </div>
 
-              <div className="flex flex-col gap-3 mt-8">
+              <div className="mt-6 flex flex-col gap-3 sm:mt-8">
                 {/* Row: quantity + add to cart + like */}
-                <div className="flex items-stretch gap-2">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-1.5 sm:flex sm:gap-2">
                   {/* Quantity stepper */}
                   <div className="flex items-center border border-gray-300 rounded-sm overflow-hidden shrink-0">
                     <button
                       type="button"
                       onClick={decreaseQty}
                       disabled={quantity <= 1}
-                      className="w-10 h-full flex items-center justify-center text-lg font-light text-gray-700 hover:bg-gray-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="flex h-full w-8 items-center justify-center text-lg font-light text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 sm:w-10"
                       aria-label="Giảm số lượng"
                     >
                       −
                     </button>
-                    <span className="w-10 text-center text-sm font-medium select-none py-3.5">
+                    <span className="w-8 select-none py-3.5 text-center text-sm font-medium sm:w-10">
                       {quantity}
                     </span>
                     <button
                       type="button"
                       onClick={increaseQty}
-                      className="w-10 h-full flex items-center justify-center text-lg font-light text-gray-700 hover:bg-gray-100 transition"
+                      className="flex h-full w-8 items-center justify-center text-lg font-light text-gray-700 transition hover:bg-gray-100 sm:w-10"
                       aria-label="Tăng số lượng"
                     >
                       +
@@ -445,9 +445,9 @@ export default function ProductPurchasePanel({
                         addToCart.mutate({ variantId: Number(selectedVariant.id), quantity });
                       }
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-2 bg-[#101820] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                    className="inline-flex min-w-0 items-center justify-center gap-1 bg-[#101820] px-2 py-3 text-xs font-semibold leading-5 text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:flex-1 sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm"
                   >
-                    <RiShoppingBagLine size={19} />
+                    <RiShoppingBagLine className="shrink-0" size={19} />
                     {addToCart.isPending
                       ? "Đang thêm vào giỏ..."
                       : canAddToCart
@@ -458,7 +458,7 @@ export default function ProductPurchasePanel({
                   {/* Like button */}
                   <button
                     type="button"
-                    className="flex items-center justify-center border border-gray-300 px-3.5 py-3.5 text-gray-600 rounded-sm shrink-0"
+                    className="flex shrink-0 items-center justify-center rounded-sm border border-gray-300 px-2.5 py-3 text-gray-600 sm:px-3.5 sm:py-3.5"
                     aria-label="Yêu thích"
                   >
                     <RiHeartLine size={20} />
@@ -469,7 +469,7 @@ export default function ProductPurchasePanel({
                 <button
                   type="button"
                   disabled={!canAddToCart}
-                  className="w-full border border-[#101820] py-3.5 text-sm font-semibold text-[#101820] hover:bg-gray-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="min-h-12 w-full border border-[#101820] py-3 text-sm font-semibold text-[#101820] transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 sm:py-3.5"
                 >
                   Mua ngay
                 </button>
@@ -497,8 +497,8 @@ export default function ProductPurchasePanel({
                 </p>
               )}
 
-              <div className="mt-5 grid gap-3 border-t border-[#e5e5e2] pt-4 text-sm text-slate-600 sm:grid-cols-3">
-                <div className="flex items-center gap-2 px-3">
+              <div className="mt-5 grid gap-2 border-t border-[#e5e5e2] pt-4 text-sm text-slate-600 sm:grid-cols-3 sm:gap-3">
+                <div className="flex items-center gap-2 px-1 py-2 sm:px-3 sm:py-0">
                   <RiTruckLine className="shrink-0 text-slate-800" size={19} />
                   <p className="flex flex-col ">
                     <span className="text-sm text-[#111111] font-semibold">Free shiping</span>
@@ -506,7 +506,7 @@ export default function ProductPurchasePanel({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 border-l border-r border-[#e5e5e2] px-3">
+                <div className="flex items-center gap-2 border-y border-[#e5e5e2] px-1 py-3 sm:border-y-0 sm:border-x sm:px-3 sm:py-0">
                   <RiCornerUpLeftFill
                     className="shrink-0 text-slate-800"
                     size={19}
@@ -517,7 +517,7 @@ export default function ProductPurchasePanel({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 px-3">
+                <div className="flex items-center gap-2 px-1 py-2 sm:px-3 sm:py-0">
                   <RiShieldCheckLine
                     className="shrink-0 text-slate-800"
                     size={19}
