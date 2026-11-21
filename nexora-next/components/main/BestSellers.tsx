@@ -23,7 +23,8 @@ export default async function BestSellers() {
       className="mx-auto w-full max-w-screen-2xl px-3 py-8 sm:px-6 sm:py-12 lg:px-10"
     >
       <header className="mb-6 text-center sm:mb-8">
-        
+        <p className="text-xl sm:text-2xl uppercase font-bold">Best sellers</p>
+        <p className="text-sm">Shop our high quality. Enjoy fast-free shipping, easy returns and a lifetime warranty</p>
       </header>
 
       {loadFailed ? (
