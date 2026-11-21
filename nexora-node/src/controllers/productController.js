@@ -288,6 +288,28 @@ class ProductController {
     }
   }
 
+  static async getBestSellers(req, res, next) {
+    const limit = req.query.limit === undefined ? 8 : Number(req.query.limit);
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 24) {
+      return res.status(400).json({
+        success: false,
+        message: 'limit phải là số nguyên từ 1 đến 24'
+      });
+    }
+
+    try {
+      const products = await ProductService.getBestSellers(limit);
+      return successResponse(
+        res,
+        200,
+        'Lấy danh sách sản phẩm bán chạy thành công',
+        { products }
+      );
+    } catch (error) {
+      return next(error);
+    }
+  }
+
 }
 
 export default ProductController;

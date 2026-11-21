@@ -68,7 +68,7 @@ const queryProductSelect = `
     ) AS image_url
 `;
 
-const queryProductBaseFrom = `
+const queryProductCoreFrom = `
     FROM products
     INNER JOIN brands ON brands.id = products.brand_id
     INNER JOIN (
@@ -80,6 +80,10 @@ const queryProductBaseFrom = `
         WHERE is_active = 1
         GROUP BY product_id
     ) AS variant_stats ON variant_stats.product_id = products.id
+`;
+
+const queryProductBaseFrom = `
+    ${queryProductCoreFrom}
     WHERE products.status <> 'archived'
 `;
 
@@ -1302,6 +1306,36 @@ class ProductModel {
       return rows;
     } catch (error) {
       throw new Error("Error fetching products: " + error.message);
+    }
+  }
+
+  static async getBestSellers(limit = 8) {
+    const query = `
+      SELECT
+        ${queryProductSelect},
+        sales.sold_quantity
+      ${queryProductCoreFrom}
+      INNER JOIN (
+        SELECT
+          pv.product_id,
+          SUM(oi.quantity) AS sold_quantity,
+          SUM(oi.line_total) AS sold_revenue
+        FROM order_items AS oi
+        INNER JOIN orders AS o ON o.id = oi.order_id
+        INNER JOIN product_variants AS pv ON pv.id = oi.variant_id
+        WHERE o.status IN ('confirmed', 'processing', 'shipped', 'delivered')
+        GROUP BY pv.product_id
+      ) AS sales ON sales.product_id = products.id
+      WHERE products.status = 'active'
+      ORDER BY sales.sold_quantity DESC, sales.sold_revenue DESC, products.id DESC
+      LIMIT ?
+    `;
+
+    try {
+      const [rows] = await pool.query(query, [limit]);
+      return rows;
+    } catch (error) {
+      throw new Error("Error fetching best-selling products: " + error.message);
     }
   }
 }

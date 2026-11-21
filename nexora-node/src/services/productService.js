@@ -85,6 +85,10 @@ class ProductService {
   static async getNewProducts() {
     return ProductModel.getNewProducts();
   }
+
+  static async getBestSellers(limit) {
+    return ProductModel.getBestSellers(limit);
+  }
 }
 
 export default ProductService;

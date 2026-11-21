@@ -40,7 +40,7 @@ const SERVER_API_BASE_URL =
         ? ""
         : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000");
 const API_BASE_URL =
-    typeof window !== "undefined" && isProduction
+    typeof window !== "undefined" && configuredServerApiBaseUrl
         ? ""
         : SERVER_API_BASE_URL;
 const URL_BASE = `${API_BASE_URL}/api`;
@@ -302,6 +302,13 @@ export const productService = {
 
     getNewProducts: async () => {
         return request<ProductCollectionResponse>(`${URL_BASE}/products/new`, {
+            method: "GET",
+            next: { revalidate: 60 }
+        } as RequestInit & { next?: { revalidate?: number } })
+    },
+
+    getBestSellers: async () => {
+        return request<ProductCollectionResponse>(`${URL_BASE}/products/best-sellers`, {
             method: "GET",
             next: { revalidate: 60 }
         } as RequestInit & { next?: { revalidate?: number } })
