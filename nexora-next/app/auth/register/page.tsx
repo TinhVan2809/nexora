@@ -65,19 +65,19 @@ export default function Register() {
                     <div className="grid grid-cols-2 gap-3">
                         <label className="flex flex-col gap-1 text-xs font-semibold">
                             Full name
-                            <input className="bg-white font-normal py-4 text-sm outline-0 px-2 rounded-sm border border-transparent hover:border-black/50 transition-all duration-300" type="text" name="full_name" placeholder="Lữ Văn Tính" onChange={handleChange} />
+                            <input className="bg-white font-normal py-4 text-sm outline-0 px-2 rounded-sm border border-[#a6a6a692] hover:border-black/50 transition-all duration-300" type="text" name="full_name" placeholder="Lữ Văn Tính" onChange={handleChange} />
                         </label>
                         <label className="flex flex-col gap-1 text-xs font-semibold">
                             Email
-                            <input className="bg-white font-normal py-4 text-sm outline-0 px-2 rounded-sm border border-transparent hover:border-black/50 transition-all duration-300" type="text" name="email" placeholder="email@example.com" onChange={handleChange} />
+                            <input className="bg-white font-normal py-4 text-sm outline-0 px-2 rounded-sm border border-[#a6a6a692] hover:border-black/50 transition-all duration-300" type="text" name="email" placeholder="email@example.com" onChange={handleChange} />
                         </label>
                         <label className="col-span-2 flex flex-col gap-1 text-xs font-semibold">
                             Phone number
-                            <input className="bg-white font-normal py-4 text-sm outline-0 px-2 rounded-sm border border-transparent hover:border-black/50 transition-all duration-300" type="number" name="phone" placeholder="Phone number" onChange={handleChange} />
+                            <input className="bg-white font-normal py-4 text-sm outline-0 px-2 rounded-sm border border-[#a6a6a692] hover:border-black/50 transition-all duration-300" type="number" name="phone" placeholder="Phone number" onChange={handleChange} />
                         </label>
                         <label className="flex flex-col gap-1 text-xs font-semibold">
                             Password
-                            <div className="bg-white font-normalrounded-sm border border-transparent hover:border-black/50 transition-all duration-300 flex items-center px-2">
+                            <div className="bg-white font-normalrounded-sm border border-[#a6a6a692] hover:border-black/50 transition-all duration-300 flex items-center px-2">
                                 <input className="bg-white font-normal py-4 text-sm rounded-sm outline-0 w-full" type={isShowPassword ? "text" : "password"} name="password" placeholder="Enter your password" onChange={handleChange} />
                                 <button className="cursor-pointer" type="button" onClick={() => setIsShowPassword((v) => !v)}>
                                     {isShowPassword ? <RiEyeLine size={17} /> : <RiEyeCloseLine size={17} />}

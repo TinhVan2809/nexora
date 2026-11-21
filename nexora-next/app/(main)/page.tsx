@@ -13,10 +13,12 @@ export default function HomePage() {
           <section aria-busy="true" className="min-h-72 animate-pulse bg-neutral-50" />
         }
       >
-        <NewArrivals />
+       <div className="flex flex-col gap-5 sm:gap-10">
+         <NewArrivals />
+        <FeaturedLogo />
         <BestSellers />
+       </div>
       </Suspense>
-      <FeaturedLogo />
     </>
   );
 }
