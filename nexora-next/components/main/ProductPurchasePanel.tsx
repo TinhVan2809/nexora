@@ -116,12 +116,12 @@ function VariantDetails({ variant }: { variant: ProductVariant }) {
       {specifications.map(([label, value]) => (
         <div className="min-w-0" key={label}>
           <dt className="text-xs text-slate-500">{label}</dt>
-          <dd className="mt-0.5 break-words text-sm font-medium text-slate-800">{value}</dd>
+          <dd className="mt-0.5 wrap-break-word text-sm font-medium text-slate-800">{value}</dd>
         </div>
       ))}
       <div className="min-w-0">
         <dt className="text-xs text-slate-500">SKU</dt>
-        <dd className="mt-0.5 break-words text-sm font-medium text-slate-800">
+        <dd className="mt-0.5 wrap-break-word text-sm font-medium text-slate-800">
           {variant.sku}
         </dd>
       </div>
@@ -215,7 +215,7 @@ export default function ProductPurchasePanel({
         </nav>
 
         <section className="grid min-w-0 gap-5 sm:gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
-          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-slate-50 sm:rounded-2xl lg:sticky lg:top-24">
+          <div className="relative aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl lg:sticky lg:top-24">
             {imageUrl ? (
               <Image
                 key={imageUrl}
