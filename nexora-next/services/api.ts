@@ -46,6 +46,22 @@ const API_BASE_URL =
 const URL_BASE = `${API_BASE_URL}/api`;
 let refreshPromise: Promise<Response> | undefined;
 
+export interface ApiValidationError {
+    field?: string;
+    message: string;
+}
+
+export class ApiRequestError extends Error {
+    constructor(
+        message: string,
+        public readonly status: number,
+        public readonly errors: ApiValidationError[] = [],
+    ) {
+        super(message);
+        this.name = "ApiRequestError";
+    }
+}
+
 const configuredImageBaseUrl =
     process.env.NEXT_PUBLIC_IMAGE_URL ||
     process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -107,9 +123,13 @@ async function request<T = unknown>(
 
     if (!response.ok) {
         const body = await response.json().catch(() => null) as
-            | { message?: string }
+            | { message?: string; errors?: ApiValidationError[] }
             | null;
-        throw new Error(body?.message || `Request failed (HTTP ${response.status})`);
+        throw new ApiRequestError(
+            body?.message || `Request failed (HTTP ${response.status})`,
+            response.status,
+            body?.errors ?? [],
+        );
     }
 
     return response.json() as Promise<T>;
@@ -142,7 +162,10 @@ export const authService = {
             headers: {
                 "Content-type": "application/json",
             },
-            body: JSON.stringify(formData),
+            body: JSON.stringify({
+                ...formData,
+                phone: formData.phone.trim() || undefined,
+            }),
         })
     },
 

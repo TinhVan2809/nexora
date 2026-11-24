@@ -6,8 +6,10 @@ import {
     RiLockLine, RiEyeLine, RiEyeCloseLine
 } from "@remixicon/react";
 import { useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
-import { authService } from "@/services/api";
+import { ApiRequestError, authService } from "@/services/api";
 import { useRouter } from "next/navigation";
+
+type LoginField = "email" | "password";
 
 export default function Login() {
 
@@ -21,6 +23,9 @@ export default function Login() {
         email: "",
         password: "",
     });
+    const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
+    const [formError, setFormError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
@@ -35,19 +40,42 @@ export default function Login() {
         setFormData((prev) => ({
             ...prev,
             [name]: value,
-        }))
+        }));
+        setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+        setFormError("");
     }
 
     const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setFieldErrors({});
+        setFormError("");
+        setIsSubmitting(true);
 
         try{
             const result = await authService.login(formData);
             if(result.success) {
                 router.replace(result.data.user.role === "admin" ? "/dashboard" : "/");
             }
-        } catch(_err) {
-            console.error(_err);
+        } catch(error) {
+            if (error instanceof ApiRequestError && error.errors.length > 0) {
+                const nextErrors: Partial<Record<LoginField, string>> = {};
+                for (const validationError of error.errors) {
+                    if (
+                        (validationError.field === "email" || validationError.field === "password") &&
+                        !nextErrors[validationError.field]
+                    ) {
+                        nextErrors[validationError.field] = validationError.message;
+                    }
+                }
+                setFieldErrors(nextErrors);
+                if (Object.keys(nextErrors).length === 0) {
+                    setFormError(error.message);
+                }
+            } else {
+                setFormError(error instanceof Error ? error.message : "Đăng nhập thất bại. Vui lòng thử lại.");
+            }
+        } finally {
+            setIsSubmitting(false);
         }
     }
 
@@ -99,15 +127,21 @@ export default function Login() {
                         <span className="text-4xl font-semibold">Welcome Back.</span>
                         <span className="text-sm text-black/50">Đăng nhập để tiếp tục trải nghiệm mua sắm của bạn.</span>
                     </p>
+                    {formError && (
+                        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+                            {formError}
+                        </p>
+                    )}
                     <div className="flex flex-col gap-4">
                         <label className="flex flex-col">
                             Email address
-                            <input type="text" placeholder="youraccount@gmail.com"  className="py-2.5 px-2 border-black/20 rounded-md outline-0 duration-200 transition-all border hover:border-black" onKeyDown={onKeyDown} name="email" onChange={handleChange}/>
+                            <input type="text" placeholder="youraccount@gmail.com" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "login-email-error" : undefined} className={`py-2.5 px-2 rounded-md outline-0 duration-200 transition-all border hover:border-black ${fieldErrors.email ? "border-red-500" : "border-black/20"}`} onKeyDown={onKeyDown} name="email" value={formData.email} onChange={handleChange}/>
+                            {fieldErrors.email && <span id="login-email-error" className="mt-1 text-xs text-red-600">{fieldErrors.email}</span>}
                         </label>
                         <label className="flex flex-col">
                             Password
-                            <div className="py-2.5 px-2 border border-black/20 rounded-md outline-0 duration-200 transition-all hover:border-black flex justify-between items-center">
-                                <input type={isShowPassword ? "text" : 'password'} placeholder="Enter your password" className="w-full outline-0" ref={passwordRef} name="password" onChange={handleChange}/>
+                            <div className={`py-2.5 px-2 border rounded-md outline-0 duration-200 transition-all hover:border-black flex justify-between items-center ${fieldErrors.password ? "border-red-500" : "border-black/20"}`}>
+                                <input type={isShowPassword ? "text" : 'password'} placeholder="Enter your password" aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? "login-password-error" : undefined} className="w-full outline-0" ref={passwordRef} name="password" value={formData.password} onChange={handleChange}/>
                                 <button
                                     type="button"
                                     aria-label={isShowPassword ? "Hide password" : "Show password"}
@@ -118,6 +152,7 @@ export default function Login() {
                                     {isShowPassword ? <RiEyeLine size={17} /> : <RiEyeCloseLine size={17}/>}
                                 </button>
                             </div>
+                            {fieldErrors.password && <span id="login-password-error" className="mt-1 text-xs text-red-600">{fieldErrors.password}</span>}
                         </label>
                         <div className="flex justify-between">
                             <div className="flex items-center gap-1">
@@ -126,7 +161,7 @@ export default function Login() {
                             </div>
                             <Link href={"/forgot"} className="text-xs font-semibold underline underline-offset-4">Forgot password?</Link>
                         </div>
-                        <button className="bg-primary-y py-3 text-sm font-semibold rounded-md mt-3 cursor-pointer" type="submit">Đăng nhập</button>
+                        <button disabled={isSubmitting} className="bg-primary-y py-3 text-sm font-semibold rounded-md mt-3 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60" type="submit">{isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}</button>
                         <div className="flex w-full items-center gap-3 mt-3">
                             <hr className="flex-1 border-black/20" />
                             <span className="shrink-0 text-xs">OR SIGN IN WITH</span>

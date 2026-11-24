@@ -24,8 +24,8 @@ export default function Banner() {
             compete.
           </p>
         </div>
-        <div className="flex gap-4 mt-5 flex-col sm:flex-wrap">
-          <button className="flex gap-2 justify-center items-center w-50 w-30 py-3 rounded-[60px] bg-[#b423ed] text-white text-sm transition-all duration-200 hover:bg-[#6e1aae]">
+        <div className="flex gap-4 mt-5 flex-col sm:flex-row">
+          <button className="flex gap-2 justify-center items-center w-50 py-3 rounded-[60px] bg-[#b423ed] text-white text-sm transition-all duration-200 hover:bg-[#6e1aae]">
             Shop performance
           </button>
           <button className="w-50 py-3 rounded-[60px] bg-white text-black text-sm transition-all duration-200 hover:bg-stone-800 hover:text-white">
