@@ -15,6 +15,10 @@ router.post(
     .isInt({ min: 1 })
     .withMessage('variant_id phải là số nguyên dương')
     .toInt(),
+  body('quantity')
+    .isInt({ min: 1, max: 1000 })
+    .withMessage('quantity phải là số nguyên từ 1 đến 1000')
+    .toInt(),
   handleValidationErrors,
   CartController.addItem
 );

@@ -10,7 +10,7 @@ export default function ProductCard({ product }: { product: Product }) {
     
     return (
         <div 
-            className="h-full w-full max-w-[11.25rem] cursor-pointer transition hover:opacity-90"
+            className="h-full w-full max-w-45 cursor-pointer transition hover:opacity-90"
             onClick={() => router.push(`/${product.id}`)}
         >
             <div className="relative w-full aspect-square rounded-lg overflow-hidden mb-3">

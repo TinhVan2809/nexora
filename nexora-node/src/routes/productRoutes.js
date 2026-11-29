@@ -25,6 +25,7 @@ import {
 const router = express.Router();
 
 router.get('/', ProductController.getProducts);
+router.get('/phone', ProductController.getPhoneProducts);
 router.get('/new', ProductController.getNewProducts);
 router.get('/best-sellers', ProductController.getBestSellers);
 router.get('/options', ProductController.getProductOptions);

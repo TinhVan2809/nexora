@@ -5,8 +5,8 @@ class CartService {
     return CartModel.getItems(userId);
   }
 
-  static async addItem(userId, variantId) {
-    return CartModel.addItem(userId, variantId);
+  static async addItem(userId, variantId, quantity) {
+    return CartModel.addItem(userId, variantId, quantity);
   }
 
   static async removeItem(userId, variantId) {

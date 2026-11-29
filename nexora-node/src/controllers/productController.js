@@ -38,6 +38,28 @@ class ProductController {
     }
   }
 
+  static async getPhoneProducts(req, res, next) {
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 100000) {
+      return res.status(400).json({
+        success: false,
+        message: 'page phải là số nguyên từ 1 đến 100000'
+      });
+    }
+
+    try {
+      const result = await ProductService.getPhoneProducts(page);
+      return successResponse(
+        res,
+        200,
+        'Lấy danh sách điện thoại thành công',
+        result
+      );
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   // Lấy chi tiết một sản phẩm.
   static async getProductById(req, res, next) {
     try {

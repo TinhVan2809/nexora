@@ -88,14 +88,14 @@ class CartModel {
     };
   }
 
-  static async addItem(userId, variantId) {
+  static async addItem(userId, variantId, quantity) {
     const connection = await pool.getConnection();
 
     try {
       await connection.beginTransaction();
 
       const [variantRows] = await connection.query(
-        `SELECT product_variants.id
+        `SELECT product_variants.id, product_variants.stock_quantity
          FROM product_variants
          INNER JOIN products ON products.id = product_variants.product_id
          WHERE product_variants.id = ?
@@ -110,6 +110,7 @@ class CartModel {
         error.statusCode = 404;
         throw error;
       }
+      const stockQuantity = Number(variantRows[0].stock_quantity);
 
       await connection.query(
         `INSERT INTO carts (user_id)
@@ -127,11 +128,26 @@ class CartModel {
       }
       const cartId = cartRows[0].id;
 
+      const [existingItems] = await connection.query(
+        `SELECT quantity
+         FROM cart_items
+         WHERE cart_id = ? AND variant_id = ?
+         FOR UPDATE`,
+        [cartId, variantId]
+      );
+      const currentQuantity = Number(existingItems[0]?.quantity ?? 0);
+      if (currentQuantity + quantity > stockQuantity) {
+        const error = new Error('Số lượng yêu cầu vượt quá số lượng tồn kho');
+        error.statusCode = 409;
+        error.publicCode = 'INSUFFICIENT_INVENTORY';
+        throw error;
+      }
+
       await connection.query(
         `INSERT INTO cart_items (cart_id, variant_id, quantity)
-         VALUES (?, ?, 1)
-         ON DUPLICATE KEY UPDATE quantity = quantity + 1`,
-        [cartId, variantId]
+         VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)`,
+        [cartId, variantId, quantity]
       );
 
       const [itemRows] = await connection.query(

@@ -13,7 +13,11 @@ class CartController {
 
   static async addItem(req, res, next) {
     try {
-      const item = await CartService.addItem(req.user.id, req.body.variant_id);
+      const item = await CartService.addItem(
+        req.user.id,
+        req.body.variant_id,
+        req.body.quantity
+      );
       return successResponse(res, 200, 'Đã thêm sản phẩm vào giỏ hàng', { item });
     } catch (error) {
       return next(error);

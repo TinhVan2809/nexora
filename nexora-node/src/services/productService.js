@@ -86,6 +86,10 @@ class ProductService {
     return ProductModel.getNewProducts();
   }
 
+  static async getPhoneProducts(page) {
+    return ProductModel.getPhoneProducts(page);
+  }
+
   static async getBestSellers(limit) {
     return ProductModel.getBestSellers(limit);
   }

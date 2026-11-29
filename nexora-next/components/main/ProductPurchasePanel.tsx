@@ -151,12 +151,14 @@ export default function ProductPurchasePanel({
   const addToCart = useAddCartItem();
   const [quantity, setQuantity] = useState(1);
 
-  const decreaseQty = () => setQuantity((q) => Math.max(1, q - 1));
-  const increaseQty = () => setQuantity((q) => q + 1);
-
   const selectedVariant =
     chooseVariant(product.variants, selectedColor, selectedStorageRam) ??
     initialVariant;
+  const decreaseQty = () => setQuantity((q) => Math.max(1, q - 1));
+  const increaseQty = () =>
+    setQuantity((q) =>
+      Math.min(selectedVariant?.stock_quantity ?? 1, q + 1),
+    );
   const imageUrl = selectedVariant?.image_url || product.image_url;
   const price = selectedVariant?.price ?? product.price;
   const compareAtPrice =
@@ -181,6 +183,7 @@ export default function ProductPurchasePanel({
     if (nextVariant) {
       setSelectedStorageRam(getVariantStorageRamKey(nextVariant));
     }
+    setQuantity(1);
   };
 
   const selectStorageRam = (option: ProductStorageRamOption) => {
@@ -201,6 +204,7 @@ export default function ProductPurchasePanel({
     if (nextVariant) {
       setSelectedColor(nextVariant.color);
     }
+    setQuantity(1);
   };
 
   return (
@@ -429,7 +433,8 @@ export default function ProductPurchasePanel({
                     <button
                       type="button"
                       onClick={increaseQty}
-                      className="flex h-full w-8 items-center justify-center text-lg font-light text-gray-700 transition hover:bg-gray-100 sm:w-10"
+                      disabled={!selectedVariant || quantity >= selectedVariant.stock_quantity}
+                      className="flex h-full w-8 items-center justify-center text-lg font-light text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 sm:w-10"
                       aria-label="Tăng số lượng"
                     >
                       +
