@@ -64,7 +64,7 @@ export default function PhonePage() {
           aria-label="Đang tải điện thoại"
         >
           {Array.from({ length: 12 }, (_, index) => (
-            <div key={index} className="w-full max-w-[11.25rem] animate-pulse">
+            <div key={index} className="w-full max-w-45 animate-pulse">
               <div className="aspect-square rounded-lg bg-slate-100" />
               <div className="mx-auto mt-4 h-3 w-1/3 rounded bg-slate-100" />
               <div className="mt-3 h-4 rounded bg-slate-100" />

@@ -332,6 +332,15 @@ export const productService = {
         });
     },
 
+    getLaptopProducts: async (page: number, signal?: AbortSignal) => {
+        const params = new URLSearchParams({ page: String(page) });
+        return request<ProductListResponse>(`${URL_BASE}/products/laptop?${params}`, {
+            method: "GET",
+            signal,
+            cache: "no-store",
+        });
+    },
+
     getNewProducts: async () => {
         return request<ProductCollectionResponse>(`${URL_BASE}/products/new`, {
             method: "GET",
