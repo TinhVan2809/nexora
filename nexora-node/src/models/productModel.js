@@ -222,6 +222,48 @@ class ProductModel {
     }
   }
 
+  static async getTabletProducts(page = 1) {
+    const limit = 30;
+    const offset = (page - 1) * limit;
+    const phoneProductFrom = `
+      ${queryProductCoreFrom}
+      INNER JOIN categories AS phone_category
+        ON phone_category.id = products.category_id
+      WHERE products.status = 'active'
+        AND phone_category.slug = 'tablets'
+        AND phone_category.is_active = 1
+    `;
+    const productsQuery = `
+      SELECT ${queryProductSelect}
+      ${phoneProductFrom}
+      ORDER BY products.created_at DESC, products.id DESC
+      LIMIT ? OFFSET ?
+    `;
+    const countQuery = `
+      SELECT COUNT(*) AS total
+      ${phoneProductFrom}
+    `;
+
+    try {
+      const [[products], [countRows]] = await Promise.all([
+        pool.query(productsQuery, [limit, offset]),
+        pool.query(countQuery),
+      ]);
+      const total = Number(countRows[0]?.total ?? 0);
+      return {
+        products,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
+      };
+    } catch (error) {
+      throw new Error("Error fetching tablets products: " + error.message);
+    }
+  }
+
   static async getRelatedProducts(productId, limit = 8) {
     const productsQuery = `
       SELECT

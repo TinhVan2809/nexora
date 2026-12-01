@@ -59,6 +59,7 @@ class ProductController {
       return next(error);
     }
   }
+
   static async getLaptopProducts(req, res, next) {
     const page = req.query.page === undefined ? 1 : Number(req.query.page);
     if (!Number.isSafeInteger(page) || page < 1 || page > 100000) {
@@ -74,6 +75,28 @@ class ProductController {
         res,
         200,
         'Lấy danh sách laptop thành công',
+        result
+      );
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getTabletProducts(req, res, next) {
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 100000) {
+      return res.status(400).json({
+        success: false,
+        message: 'page phải là số nguyên từ 1 đến 100000'
+      });
+    }
+
+    try {
+      const result = await ProductService.getPhoneProducts(page);
+      return successResponse(
+        res,
+        200,
+        'Lấy danh sách tablet thành công',
         result
       );
     } catch (error) {

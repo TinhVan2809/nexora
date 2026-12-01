@@ -89,7 +89,12 @@ class ProductService {
   static async getPhoneProducts(page) {
     return ProductModel.getPhoneProducts(page);
   }
+
   static async getLaptopProducts(page) {
+    return ProductModel.getLaptopProducts(page);
+  }
+
+  static async getTabletProducts(page) {
     return ProductModel.getLaptopProducts(page);
   }
 
