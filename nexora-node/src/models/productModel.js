@@ -138,32 +138,35 @@ class ProductModel {
     }
   }
 
-  static async getPhoneProducts(page = 1) {
+  static async getCategoryProducts(page, categorySlug) {
     const limit = 30;
     const offset = (page - 1) * limit;
-    const phoneProductFrom = `
+    const categoryProductFrom = `
       ${queryProductCoreFrom}
-      INNER JOIN categories AS phone_category
-        ON phone_category.id = products.category_id
+      INNER JOIN categories AS product_category
+        ON product_category.id = products.category_id
+      LEFT JOIN categories AS parent_category
+        ON parent_category.id = product_category.parent_id
       WHERE products.status = 'active'
-        AND phone_category.slug = 'phones'
-        AND phone_category.is_active = 1
+        AND (product_category.slug = ? OR parent_category.slug = ?)
+        AND product_category.is_active = 1
+        AND (parent_category.id IS NULL OR parent_category.is_active = 1)
     `;
     const productsQuery = `
       SELECT ${queryProductSelect}
-      ${phoneProductFrom}
+      ${categoryProductFrom}
       ORDER BY products.created_at DESC, products.id DESC
       LIMIT ? OFFSET ?
     `;
     const countQuery = `
       SELECT COUNT(*) AS total
-      ${phoneProductFrom}
+      ${categoryProductFrom}
     `;
 
     try {
       const [[products], [countRows]] = await Promise.all([
-        pool.query(productsQuery, [limit, offset]),
-        pool.query(countQuery),
+        pool.query(productsQuery, [categorySlug, categorySlug, limit, offset]),
+        pool.query(countQuery, [categorySlug, categorySlug]),
       ]);
       const total = Number(countRows[0]?.total ?? 0);
       return {
@@ -176,92 +179,20 @@ class ProductModel {
         },
       };
     } catch (error) {
-      throw new Error("Error fetching phone products: " + error.message);
+      throw new Error(`Error fetching ${categorySlug} products: ` + error.message);
     }
+  }
+
+  static async getPhoneProducts(page = 1) {
+    return this.getCategoryProducts(page, 'phones');
   }
 
   static async getLaptopProducts(page = 1) {
-    const limit = 30;
-    const offset = (page - 1) * limit;
-    const phoneProductFrom = `
-      ${queryProductCoreFrom}
-      INNER JOIN categories AS phone_category
-        ON phone_category.id = products.category_id
-      WHERE products.status = 'active'
-        AND phone_category.slug = 'laptops'
-        AND phone_category.is_active = 1
-    `;
-    const productsQuery = `
-      SELECT ${queryProductSelect}
-      ${phoneProductFrom}
-      ORDER BY products.created_at DESC, products.id DESC
-      LIMIT ? OFFSET ?
-    `;
-    const countQuery = `
-      SELECT COUNT(*) AS total
-      ${phoneProductFrom}
-    `;
-
-    try {
-      const [[products], [countRows]] = await Promise.all([
-        pool.query(productsQuery, [limit, offset]),
-        pool.query(countQuery),
-      ]);
-      const total = Number(countRows[0]?.total ?? 0);
-      return {
-        products,
-        pagination: {
-          page,
-          limit,
-          total,
-          totalPages: Math.ceil(total / limit),
-        },
-      };
-    } catch (error) {
-      throw new Error("Error fetching laptop products: " + error.message);
-    }
+    return this.getCategoryProducts(page, 'laptops');
   }
 
   static async getTabletProducts(page = 1) {
-    const limit = 30;
-    const offset = (page - 1) * limit;
-    const phoneProductFrom = `
-      ${queryProductCoreFrom}
-      INNER JOIN categories AS phone_category
-        ON phone_category.id = products.category_id
-      WHERE products.status = 'active'
-        AND phone_category.slug = 'tablets'
-        AND phone_category.is_active = 1
-    `;
-    const productsQuery = `
-      SELECT ${queryProductSelect}
-      ${phoneProductFrom}
-      ORDER BY products.created_at DESC, products.id DESC
-      LIMIT ? OFFSET ?
-    `;
-    const countQuery = `
-      SELECT COUNT(*) AS total
-      ${phoneProductFrom}
-    `;
-
-    try {
-      const [[products], [countRows]] = await Promise.all([
-        pool.query(productsQuery, [limit, offset]),
-        pool.query(countQuery),
-      ]);
-      const total = Number(countRows[0]?.total ?? 0);
-      return {
-        products,
-        pagination: {
-          page,
-          limit,
-          total,
-          totalPages: Math.ceil(total / limit),
-        },
-      };
-    } catch (error) {
-      throw new Error("Error fetching tablets products: " + error.message);
-    }
+    return this.getCategoryProducts(page, 'tablets');
   }
 
   static async getRelatedProducts(productId, limit = 8) {

@@ -70,7 +70,7 @@ class ProductController {
     }
 
     try {
-      const result = await ProductService.getPhoneProducts(page);
+      const result = await ProductService.getLaptopProducts(page);
       return successResponse(
         res,
         200,
@@ -92,7 +92,7 @@ class ProductController {
     }
 
     try {
-      const result = await ProductService.getPhoneProducts(page);
+      const result = await ProductService.getTabletProducts(page);
       return successResponse(
         res,
         200,

@@ -95,7 +95,7 @@ class ProductService {
   }
 
   static async getTabletProducts(page) {
-    return ProductModel.getLaptopProducts(page);
+    return ProductModel.getTabletProducts(page);
   }
 
   static async getBestSellers(limit) {
