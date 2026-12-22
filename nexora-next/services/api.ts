@@ -18,6 +18,7 @@ import type {
     CreateVariantResponse,
     ProductCollectionResponse,
     ProductDetailResponse,
+    ProductImageUploadResponse,
     ProductListResponse,
     ProductOptionsResponse,
     ProductReviewMutationResponse,
@@ -531,5 +532,17 @@ export const productService = {
         return request<ProductDetailResponse>(`${URL_BASE}/products/${id}`, {
             method: "GET",
         })
+    },
+
+    uploadProductImage: async (productId: number, image: File) => {
+        const formData = new FormData();
+        formData.set("image", image);
+        return request<ProductImageUploadResponse>(
+            `${URL_BASE}/products/${productId}/images`,
+            {
+                method: "POST",
+                body: formData,
+            },
+        );
     }
 }

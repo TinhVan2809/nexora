@@ -114,6 +114,24 @@ class ProductController {
     }
   }
 
+  static async addProductImage(req, res, next) {
+    try {
+      const image = await ProductService.addProductImage(
+        Number(req.params.productId),
+        req.body.image_url,
+        req.user
+      );
+      return successResponse(res, 201, 'Tải ảnh phụ sản phẩm thành công', { image });
+    } catch (error) {
+      try {
+        await cleanupProductImage(req);
+      } catch (cleanupError) {
+        error.cleanupError = cleanupError;
+      }
+      return next(error);
+    }
+  }
+
   static async getRelatedProducts(req, res, next) {
     const limit = req.query.limit === undefined ? 8 : Number(req.query.limit);
     if (!Number.isInteger(limit) || limit < 1 || limit > 24) {

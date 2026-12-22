@@ -31,6 +31,15 @@ export interface ProductVariant {
   image_url: string | null;
 }
 
+export interface ProductImage {
+  id: string | number;
+  variant_id: string | number | null;
+  image_url: string;
+  alt_text: string | null;
+  sort_order: number;
+  is_primary: boolean;
+}
+
 export interface ProductColorOption {
   color: string | null;
   image_url: string | null;
@@ -317,6 +326,7 @@ export interface ProductDetailResponse {
       review_count: number;
       average_rating: number;
       image_url: string | null;
+      images?: ProductImage[];
       variants: ProductVariant[];
       variant_options: {
         colors: ProductColorOption[];
@@ -448,6 +458,12 @@ export interface ProductCollectionResponse {
   data: {
     products: Product[];
   };
+}
+
+export interface ProductImageUploadResponse {
+  success: boolean;
+  message: string;
+  data: { image: ProductImage };
 }
 
 export interface ProductReview {

@@ -101,6 +101,18 @@ export function useUpdateProductInfo(productId: number) {
     })
 }
 
+export function useUploadProductImage(productId: number) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (image: File) => productService.uploadProductImage(productId, image),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["product", productId] });
+            await queryClient.invalidateQueries({ queryKey: ["products"] });
+        },
+    });
+}
+
 export function useUpdateVariant(productId: number, variantId: number) {
     const queryClient = useQueryClient();
 

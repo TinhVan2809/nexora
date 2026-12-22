@@ -1,10 +1,11 @@
 "use client";
 
-import { useAddCartItem } from "@/hooks/useProduct";
+import { useAddCartItem, useUploadProductImage } from "@/hooks/useProduct";
 import { resolveImageUrl } from "@/services/api";
 import type {
   ProductColorOption,
   ProductDetailResponse,
+  ProductImage,
   ProductStorageRamOption,
   ProductVariant,
 } from "@/services/type";
@@ -20,6 +21,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 type ProductDetail = ProductDetailResponse["data"]["product"];
 
@@ -149,17 +151,43 @@ export default function ProductPurchasePanel({
         : "",
   );
   const addToCart = useAddCartItem();
+  const uploadProductImage = useUploadProductImage(Number(product.id));
+  const { user } = useAuth();
   const [quantity, setQuantity] = useState(1);
+  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+  const [uploadedImages, setUploadedImages] = useState<ProductImage[]>([]);
 
   const selectedVariant =
     chooseVariant(product.variants, selectedColor, selectedStorageRam) ??
     initialVariant;
+  const galleryImages: ProductImage[] = [
+    ...(product.images ?? []),
+    ...uploadedImages,
+  ].filter(
+    (image) =>
+      image.variant_id === null ||
+      Number(image.variant_id) === Number(selectedVariant?.id),
+  );
+  const variantImages = galleryImages.filter(
+    (image) => image.variant_id !== null,
+  );
+  const productImages = galleryImages.filter(
+    (image) => image.variant_id === null,
+  );
+  const visibleImages = [...variantImages, ...productImages];
+  const imageUrl =
+    (selectedImageUrl &&
+    visibleImages.some((image) => image.image_url === selectedImageUrl)
+      ? selectedImageUrl
+      : null) ??
+    visibleImages[0]?.image_url ??
+    selectedVariant?.image_url ??
+    product.image_url;
   const decreaseQty = () => setQuantity((q) => Math.max(1, q - 1));
   const increaseQty = () =>
     setQuantity((q) =>
       Math.min(selectedVariant?.stock_quantity ?? 1, q + 1),
     );
-  const imageUrl = selectedVariant?.image_url || product.image_url;
   const price = selectedVariant?.price ?? product.price;
   const compareAtPrice =
     selectedVariant?.compare_at_price ?? product.compare_at_price;
@@ -183,6 +211,7 @@ export default function ProductPurchasePanel({
     if (nextVariant) {
       setSelectedStorageRam(getVariantStorageRamKey(nextVariant));
     }
+    setSelectedImageUrl(null);
     setQuantity(1);
   };
 
@@ -204,6 +233,7 @@ export default function ProductPurchasePanel({
     if (nextVariant) {
       setSelectedColor(nextVariant.color);
     }
+    setSelectedImageUrl(null);
     setQuantity(1);
   };
 
@@ -219,27 +249,104 @@ export default function ProductPurchasePanel({
         </nav>
 
         <section className="grid min-w-0 gap-5 sm:gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
-          <div className="relative aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl lg:sticky lg:top-24">
-            {imageUrl ? (
-              <Image
-                key={imageUrl}
-                src={resolveImageUrl(imageUrl)}
-                alt={`${product.name}${selectedVariant?.color ? ` - ${selectedVariant.color}` : ""}`}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-contain p-3 sm:p-8 lg:p-10"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-slate-300">
-                <RiImageLine size={64} />
-              </div>
-            )}
-            {discountPercentage !== null && (
-              <span className="absolute left-4 top-4 rounded-full bg-black px-3 py-1.5 text-xs font-semibold text-white">
-                Get {discountPercentage}% off
-              </span>
-            )}
+          <div className="min-w-0 lg:sticky lg:top-24">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl">
+              {imageUrl ? (
+                <Image
+                  key={imageUrl}
+                  src={resolveImageUrl(imageUrl)}
+                  alt={`${product.name}${selectedVariant?.color ? ` - ${selectedVariant.color}` : ""}`}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-contain p-3 sm:p-8 lg:p-10"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-slate-300">
+                  <RiImageLine size={64} />
+                </div>
+              )}
+              {discountPercentage !== null && (
+                <span className="absolute left-4 top-4 rounded-full bg-black px-3 py-1.5 text-xs font-semibold text-white">
+                  Get {discountPercentage}% off
+                </span>
+              )}
+            </div>
+          {(visibleImages.length > 1 || user?.role === "admin") && (
+            <div className="mt-3 min-w-0">
+              {visibleImages.length > 0 && (
+                <div
+                  className="flex gap-2 overflow-x-auto pb-2"
+                  aria-label="Ảnh sản phẩm"
+                >
+                  {visibleImages.map((image) => (
+                    <button
+                      key={image.id}
+                      type="button"
+                      onClick={() => setSelectedImageUrl(image.image_url)}
+                      aria-label={image.alt_text || `Xem ảnh sản phẩm ${image.sort_order + 1}`}
+                      aria-pressed={imageUrl === image.image_url}
+                      className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border bg-white sm:h-20 sm:w-20 ${
+                        imageUrl === image.image_url
+                          ? "border-slate-900 ring-1 ring-slate-900"
+                          : "border-slate-200 hover:border-slate-400"
+                      }`}
+                    >
+                      <Image
+                        src={resolveImageUrl(image.image_url)}
+                        alt={image.alt_text || product.name}
+                        fill
+                        sizes="80px"
+                        className="object-contain p-1"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {user?.role === "admin" && (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <label className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 has-disabled:cursor-not-allowed has-disabled:opacity-50">
+                    {uploadProductImage.isPending ? "Đang tải ảnh..." : "Thêm ảnh phụ"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="sr-only"
+                      disabled={uploadProductImage.isPending}
+                      onChange={(event) => {
+                        const file = event.currentTarget.files?.[0];
+                        if (file) {
+                          uploadProductImage.mutate(file, {
+                            onSuccess: (response) => {
+                              setUploadedImages((images) => [
+                                ...images,
+                                response.data.image,
+                              ]);
+                              setSelectedImageUrl(response.data.image.image_url);
+                            },
+                          });
+                        }
+                        event.currentTarget.value = "";
+                      }}
+                    />
+                  </label>
+                  <span className="text-xs text-slate-500">
+                    JPEG, PNG hoặc WebP · tối đa 4 MB
+                  </span>
+                  {uploadProductImage.isError && (
+                    <p className="w-full text-sm text-rose-700" role="alert">
+                      {uploadProductImage.error.message}
+                    </p>
+                  )}
+                  {uploadProductImage.isSuccess && (
+                    <p className="w-full text-sm text-emerald-700" role="status">
+                      Đã thêm ảnh phụ vào thư viện sản phẩm.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
           </div>
 
           <div className="min-w-0 flex flex-col">
@@ -487,7 +594,7 @@ export default function ProductPurchasePanel({
               )}
               {addToCart.isError && (
                 <p role="alert" className="mt-3 text-sm text-rose-700">
-                  {addToCart.error.message}
+                  <span>Đăng nhập để thêm sản phẩm vào giỏ hàng.</span>
                   {needsLogin && (
                     <>
                       {" "}

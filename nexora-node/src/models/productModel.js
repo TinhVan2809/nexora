@@ -475,6 +475,12 @@ class ProductModel {
         AND product_variants.is_active = 1
       ORDER BY product_variants.id
     `;
+    const imagesQuery = `
+      SELECT id, variant_id, image_url, alt_text, sort_order, is_primary
+      FROM product_images
+      WHERE product_id = ?
+      ORDER BY is_primary DESC, sort_order ASC, id ASC
+    `;
 
     try {
       const [productRows] = await pool.query(productQuery, [productId]);
@@ -482,7 +488,10 @@ class ProductModel {
         return null;
       }
 
-      const [variantRows] = await pool.query(variantsQuery, [productId]);
+      const [variantRows, imageRows] = await Promise.all([
+        pool.query(variantsQuery, [productId]),
+        pool.query(imagesQuery, [productId]),
+      ]);
       const row = productRows[0];
       const variants = variantRows.map((variant) => ({
         id: variant.id,
@@ -580,6 +589,14 @@ class ProductModel {
         review_count: Number(row.review_count),
         average_rating: Number(Number(row.average_rating).toFixed(2)),
         image_url: row.image_url,
+        images: imageRows[0].map((image) => ({
+          id: image.id,
+          variant_id: image.variant_id,
+          image_url: image.image_url,
+          alt_text: image.alt_text,
+          sort_order: Number(image.sort_order),
+          is_primary: Boolean(Number(image.is_primary)),
+        })),
         variants,
         variant_options: {
           colors,
@@ -590,6 +607,60 @@ class ProductModel {
       return product;
     } catch (error) {
       throw new Error("Error fetching product by ID: " + error.message);
+    }
+  }
+
+  static async addProductImage(productId, imageUrl) {
+    if (!isProductImageUrl(imageUrl)) {
+      throw new ValidationError("image_url must be a valid product image URL");
+    }
+
+    const normalizedImageUrl = normalizeProductImageUrl(imageUrl);
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [productRows] = await connection.query(
+        "SELECT id FROM products WHERE id = ? FOR UPDATE",
+        [productId],
+      );
+      if (productRows.length === 0) {
+        const error = new Error("Không tìm thấy sản phẩm");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      const [orderRows] = await connection.query(
+        `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next_sort_order
+         FROM product_images
+         WHERE product_id = ? AND variant_id IS NULL`,
+        [productId],
+      );
+      const sortOrder = Number(orderRows[0].next_sort_order);
+      const [insertResult] = await connection.execute(
+        `INSERT INTO product_images
+          (product_id, variant_id, image_url, sort_order, is_primary)
+         VALUES (?, NULL, ?, ?, 0)`,
+        [productId, normalizedImageUrl, sortOrder],
+      );
+
+      await connection.commit();
+      return {
+        id: insertResult.insertId,
+        variant_id: null,
+        image_url: normalizedImageUrl,
+        alt_text: null,
+        sort_order: sortOrder,
+        is_primary: false,
+      };
+    } catch (error) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        error.rollbackError = rollbackError;
+      }
+      throw error;
+    } finally {
+      connection.release();
     }
   }
 

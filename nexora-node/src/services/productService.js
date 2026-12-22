@@ -27,6 +27,11 @@ class ProductService {
     return product;
   }
 
+  static async addProductImage(productId, imageUrl, user) {
+    ProductService.requireAdmin(user);
+    return ProductModel.addProductImage(productId, imageUrl);
+  }
+
   static async getRelatedProducts(productId, limit) {
     return ProductModel.getRelatedProducts(productId, limit);
   }

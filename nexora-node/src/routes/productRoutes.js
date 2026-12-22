@@ -78,6 +78,15 @@ router.get(
   ProductController.getProductById
 );
 router.post(
+  '/:productId/images',
+  authenticate,
+  authorizeAdmin,
+  productIdValidation,
+  handleValidationErrors,
+  receiveProductImage,
+  ProductController.addProductImage
+);
+router.post(
   '/',
   authenticate,
   authorizeAdmin,
